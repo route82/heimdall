@@ -3232,6 +3232,8 @@ function drawMeeting(){
     ${(YGG_ON && okd && m.ygg_state==='held' && (m.ygg_items||[]).length && cfCan(m))
       ?`<button class="btn" id="ygre" title="확정할 때 선택해 둔 항목입니다">이그드라실로 보내기 (보관 ${m.ygg_items.length}건)</button>`:''}
     <span id="gsumslot"></span>
+    ${attOwnCan(m)?'<button class="btn" id="attown" title="회의 담당자는 참석자 명단을 고칠 수 있습니다">참석자 고치기</button>':''}
+    ${sendToCan(m)?'<button class="btn" id="sendto" title="참석하지 않은 분께 요약을 슬랙으로 보내고, 그 회의를 읽기 전용으로 열어 드립니다">참석자 외 보내기</button>':''}
     <button class="btn p" id="edit">편집</button></div>`;
 
   // 「더보기」 — 자주 쓰지 않는 단추는 접어 둡니다 (2026-09-09 대표님 지적)
@@ -3569,6 +3571,8 @@ function drawMeeting(){
 
   $('#edit').onclick=()=>editing?saveMeeting():startEdit();
   $('#cancel').onclick=()=>openMeeting(m.id);
+  const aob=$('#attown'); if(aob) aob.onclick=()=>attOwnOpen(m);
+  const stb=$('#sendto'); if(stb) stb.onclick=()=>sendToOpen(m);
 
   // 프로젝트 고르기 — 수가 많아도 검색으로 찾습니다
   (async()=>{
@@ -3753,6 +3757,94 @@ function guestSumOpen(m, n){
     const ins=await SB.from('hd_guest_sum').insert({meeting_id:m.id, cal_uid:m.cal_uid, subject, body, created_by:me.id, created_name:me.name});
     if(ins.error){ $('#gs-go').disabled=false; return toast('올리지 못했습니다 · '+esc(ins.error.message), 8000); }
     bookClose(); toast('요약 발송을 올렸습니다. 메일 발송이 켜져 있으면 곧 나가고, 꺼져 있으면 「발송 대기」 로 남습니다', 8000); openMeeting(m.id);
+  };
+}
+// ─────────────────────────── 2026-12-01 회의 담당자의 참석자 수정 · 참석자 외 보내기 (홍석진 대표 12/1 제안)
+// 김현우 팀장 결정: 참석자는 회의 담당자가 고칠 수 있게 · 받을 사람은 게스트 계정 기준과 맞춤
+//   (게스트 계정은 보낼 수도 받을 수도 없고, 받은 분은 그 회의만 읽기 전용으로 엽니다. 실제 확인·발송은 처리 서버)
+function isAttendeeMe(){
+  const nm=s=>(s||'').replace(/\s/g,'');
+  return (cur.att||[]).some(a=>nm(a).length>1 && nm(me.name).length>1 && (nm(a).includes(nm(me.name))||nm(me.name).includes(nm(a))));
+}
+// 전체 편집 권한이 없는 담당자에게만 따로 보여 줍니다 (편집 권한이 있으면 「편집」 안에서 참석자를 고칩니다)
+function attOwnCan(m){
+  return !GUEST && m.visibility!=='private' && m.confirm_owner_id===me.id && !canEditMeeting().ok;
+}
+function sendToCan(m){
+  if(GUEST || m.visibility==='private' || !(m.summary_md||'').trim()) return false;
+  return m.confirm_owner_id===me.id || m.created_by===me.id || ['admin','ceo'].includes(me.role) || isAttendeeMe();
+}
+async function attOwnOpen(m){
+  await loadMembers();
+  bookBox(`<h1 style="font-size:16px;margin:0 0 4px">참석자 고치기</h1>
+    <div class="sub" style="margin:0 0 10px;font-size:12px">회의 담당자로서 참석자 명단을 고칩니다.
+      참석자는 이 회의를 열람하고 다음 슬랙 알림을 받습니다.<br>
+      화자 구분·녹음 동의는 <b>녹음할 때의 참석자</b> 기준으로 이미 처리되어, 여기서 고쳐도 다시 계산되지 않습니다.</div>
+    <div id="ao-parts" style="margin:0 0 12px"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" id="ao-x">닫기</button><button class="btn p" id="ao-go">저장</button></div>`);
+  const b=$('#bkbox'); if(b&&b.firstElementChild) b.firstElementChild.style.width='min(96vw,620px)';
+  const A=attInput($('#ao-parts'), cur.att);
+  $('#ao-x').onclick=bookClose;
+  $('#ao-go').onclick=async()=>{
+    const names=[...new Set(A.value().map(x=>x.trim()).filter(Boolean))];
+    const before=[...cur.att].sort().join('|'), after=[...names].sort().join('|');
+    if(before===after){ bookClose(); return toast('바뀐 내용이 없습니다'); }
+    if(!names.length && !confirm('참석자를 모두 지웁니다. 계속할까요?')) return;
+    $('#ao-go').disabled=true;
+    const del=await SB.from('hd_attendee').delete().eq('meeting_id',m.id);
+    if(del.error){ $('#ao-go').disabled=false; return toast('저장하지 못했습니다: '+esc(del.error.message), 7000); }
+    if(names.length){
+      const ins=await SB.from('hd_attendee').insert(names.map(n=>{ const hit=findMember(n);
+        return {meeting_id:m.id, name:n, member_id:hit?hit.id:null}; }));
+      if(ins.error){
+        // 지운 뒤 넣기가 실패하면 원래 명단으로 되돌립니다
+        await SB.from('hd_attendee').insert(cur.att.map(n=>{ const hit=findMember(n); return {meeting_id:m.id, name:n, member_id:hit?hit.id:null}; }));
+        $('#ao-go').disabled=false; return toast('저장하지 못했습니다: '+esc(ins.error.message), 7000);
+      }
+    }
+    bookClose(); toast('참석자를 고쳤습니다'); openMeeting(m.id);
+  };
+}
+async function sendToOpen(m){
+  await loadMembers();
+  const prev=await SB.from('hd_meeting_reader').select('member_id,added_name,sent_at').eq('meeting_id',m.id);
+  const sentIds=new Set((prev.data||[]).map(r=>r.member_id));
+  const sentNames=(MEMBERS||[]).filter(x=>sentIds.has(x.id)).map(x=>x.name);
+  const attSet=new Set((cur.att||[]).map(flatName));
+  bookBox(`<h1 style="font-size:16px;margin:0 0 4px">참석자 외 보내기</h1>
+    <div class="sub" style="margin:0 0 10px;font-size:12px">참석하지 않은 분께 이 회의 요약을 슬랙으로 보냅니다(슬랙이 없는 분께는 메일로 대신 보내지 않습니다).
+      받은 분은 <b>이 회의 하나만 읽기 전용</b>으로 열 수 있습니다. 게스트 계정과 이미 참석자인 분은 빠집니다. 보낸 뒤에는 되돌릴 수 없습니다.</div>
+    ${sentNames.length?`<div class="meta" style="margin:0 0 8px">이미 받은 분: ${esc(sentNames.join(', '))}</div>`:''}
+    <div class="shsec">받을 분 (최대 20명)</div>
+    <div id="st-parts" style="margin:6px 0 12px"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" id="st-x">닫기</button><button class="btn p" id="st-go">보내기</button></div>`);
+  const b=$('#bkbox'); if(b&&b.firstElementChild) b.firstElementChild.style.width='min(96vw,620px)';
+  const A=attInput($('#st-parts'), []);
+  $('#st-x').onclick=bookClose;
+  $('#st-go').onclick=async()=>{
+    const names=[...new Set(A.value().map(x=>x.trim()).filter(Boolean))];
+    const picked=A.members(), ids=[], out=[];
+    for(const n of names) if(!findMember(n) && !picked.some(x=>flatName(x.name)===flatName(n))) out.push(n+'(헤임달에 없음)');
+    for(const hit of picked){
+      if(attSet.has(flatName(hit.name))){ out.push(hit.name+'(이미 참석자)'); continue; }
+      if(!ids.includes(hit.id)) ids.push(hit.id);
+    }
+    if(!ids.length) return toast('보낼 분이 없습니다'+(out.length?' · '+esc(out.join(', ')):''), 6000);
+    if(ids.length>20) return toast('한 번에 20명까지 보낼 수 있습니다');
+    const who=(MEMBERS||[]).filter(x=>ids.includes(x.id)).map(x=>x.name);
+    if(!confirm(`${who.join(', ')}님께 회의 요약을 보냅니다.\n받은 분은 이 회의를 읽기 전용으로 열 수 있습니다.`+(out.length?`\n\n빠지는 분: ${out.join(', ')}`:'')+'\n\n계속할까요?')) return;
+    $('#st-go').disabled=true;
+    const {data:d,error}=await SB.from('hd_cmd').insert({kind:'summary_to', args:{meeting:m.id, members:ids},
+      asked_by:me.id, asked_name:me.name}).select('id').single();
+    if(error){ $('#st-go').disabled=false; return toast('보내지 못했습니다: '+esc(error.message), 7000); }
+    bookClose(); toast('보내는 중입니다…');
+    for(let i=0;i<40;i++){
+      await new Promise(r=>setTimeout(r,2000));
+      const {data:x}=await SB.from('hd_cmd').select('status,result').eq('id',d.id).maybeSingle();
+      if(x&&(x.status==='done'||x.status==='failed'))
+        return toast((x.status==='failed'?'실패: ':'')+esc(x.result||'보냈습니다').replace(/\n/g,'<br>'), 9000);
+    }
+    toast('처리 서버가 응답하지 않습니다. 잠시 뒤 다시 확인해 주세요', 6000);
   };
 }
 // 회의 확정 단추를 누구에게 보여줄지 (2026-11-15)
