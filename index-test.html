@@ -353,11 +353,11 @@ mark{background:var(--mark);color:var(--markt);padding:1px 3px;border-radius:0}
  color:var(--tx3);background:none;border-radius:0;line-height:1.4}
 .fld:focus-within .fldn{color:var(--verm);background:none}
 .fldh{display:flex;align-items:baseline;gap:11px;margin:0 0 14px;flex-wrap:wrap}
-.fldh b{font-size:17px;font-weight:700;color:var(--tx);letter-spacing:-.012em}
+.fldh b{font-size:17px;font-weight:600;color:var(--tx);letter-spacing:-.012em}
 .fldh .opt{font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--tx3);
  border:0;background:none;border-radius:0;padding:0;white-space:nowrap}
 .fldh .opt.good{color:var(--verm)}
-.fldh .hint{font-size:13px;color:var(--tx2);font-weight:400}
+.fldh .hint{font-size:13px;color:var(--tx2);font-weight:500}
 .fld input,.fld select{border-radius:0;background:transparent;border:0;
  border-bottom:1.5px solid var(--line);padding:9px 2px;max-width:640px}
 .fld textarea{border-radius:0;background:transparent;border:1px solid var(--line);padding:13px 14px}
@@ -367,7 +367,7 @@ mark{background:var(--mark);color:var(--markt);padding:1px 3px;border-radius:0}
 /* 머리글 — 판 대신 왼쪽 괘선 하나 */
 .recnote{background:none;border:0;border-left:2px solid var(--verm);border-radius:0;
  padding:1px 0 1px 17px;margin:0 0 30px;font-size:14.5px;line-height:1.85;color:var(--tx2)}
-.recnote b{color:var(--tx);font-weight:700}
+.recnote b{color:var(--tx);font-weight:600}
 /* 시작 줄 — 각지게, 화면 아래에 붙여 둡니다 */
 .recgo{position:sticky;bottom:0;z-index:12;background:var(--bg);border:0;
  border-top:1.5px solid var(--tx);border-radius:0;padding:17px 0 15px;margin-top:0;
@@ -431,7 +431,7 @@ mark{background:var(--mark);color:var(--markt);padding:1px 3px;border-radius:0}
 .cday{background:var(--s1);padding:6px 6px 8px;overflow:hidden;min-width:0}
 .cday.out{background:var(--bg)}
 .cday .dn{font-size:12px;color:var(--tx3);margin-bottom:4px}
-.cday.today .dn{color:var(--tx);font-weight:700}
+.cday.today .dn{color:var(--tx);font-weight:600}
 .cev{display:block;width:100%;text-align:left;border:0;background:var(--acbg);color:var(--tx);
  border-radius:0;padding:3px 6px;font-size:12px;margin-bottom:3px;cursor:pointer;
  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit}
@@ -477,9 +477,9 @@ mark{background:var(--mark);color:var(--markt);padding:1px 3px;border-radius:0}
 .bkhint{margin:4px 0 0!important;font-size:12px!important}
 .bkdt{align-items:center;gap:6px}
 .bkdt input{flex:1.5;min-width:0}.bkdt select{flex:1;min-width:0}
-.bkreq{display:inline-block;margin-left:4px;padding:1px 6px;font-family:var(--f-body);font-size:11px;font-weight:700;
+.bkreq{display:inline-block;margin-left:4px;padding:1px 6px;font-family:var(--f-body);font-size:11px;font-weight:600;
  letter-spacing:0;text-transform:none;color:var(--err);background:var(--errbg);border:1px solid var(--err);vertical-align:1px}
-.bkopt{margin-left:4px;font-family:var(--f-body);font-size:11.5px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--tx3)}
+.bkopt{margin-left:4px;font-family:var(--f-body);font-size:11.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--tx3)}
 .bkf.bkneed{border-color:var(--err);box-shadow:0 0 0 3px var(--errbg)}
 .bkf.bkbad{border-color:var(--err);border-width:2px;box-shadow:0 0 0 3px var(--errbg)}
 .bkact{margin-top:16px;gap:8px}
@@ -701,7 +701,7 @@ html[data-theme=light] .pdot.c-teal{background:#0E8A8A}
 .sgt,.shsec,.bsec,.pick .sec,.cgh{font-family:var(--f-disp);font-weight:500}
 .ts,.hist,.cm,.csub,.act .meta,.step,.pjc .d,.st .stc,.tb .tc,.pick .it .cnt,
 .hcard p,.msg .src,.hit .h,.cday .dn{font-family:var(--f-disp)}
-.ts{font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.ts{font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .role,.tag,.chip{font-family:var(--f-disp)}
 .brand .lgh{font-family:var(--f-disp)}
 /* 제목과 본문은 Pretendard 그대로 — 한글 가독성이 우선입니다 */
@@ -777,7 +777,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--verm);box-shadow:none
 .emptymeet{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 .emptymeet>summary{cursor:pointer;color:var(--tx2);font-size:13px;padding:6px 0}
 .emptymeet .card{opacity:.75}
-.mantoc>summary{cursor:pointer;font-weight:700}
+.mantoc>summary{cursor:pointer;font-weight:600}
 .mantoc ul{list-style:none;padding:0;margin:10px 0 0;columns:2;column-gap:28px;line-height:2}
 .mantoc a{color:var(--tx);text-decoration:none}.mantoc a:hover{text-decoration:underline}
 .mandoc h2.manh{font-size:19px;margin:28px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--tx);scroll-margin-top:14px}
@@ -838,7 +838,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--verm);box-shadow:none
 .hm-row:hover{background:var(--s2)}
 .hm-when{flex:0 0 132px;font-size:12.5px;color:var(--tx2);font-variant-numeric:tabular-nums}
 .hm-tt{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hm-tt small{display:block;font-weight:400;color:var(--tx3);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-tt small{display:block;font-weight:500;color:var(--tx3);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:640px){.hm-row{flex-wrap:wrap;gap:4px 10px}.hm-when{flex-basis:100%}}
 .ht-bk.mine.past{opacity:.8}
 .ht-now{position:absolute;top:0;bottom:0;width:2px;background:var(--verm);z-index:2;pointer-events:none}
@@ -885,12 +885,12 @@ body{font-family:var(--font);font-size:var(--fs-body);line-height:20px;backgroun
 .main{margin-left:var(--sidebar-width)}
 .side .pt-brand{flex:none}
 .sgroup{padding:0;display:grid;gap:2px}
-.sgt{margin:14px 10px 4px;padding:0;font-size:var(--fs-small);font-weight:400;color:var(--faint);line-height:16px}
-.nav{min-height:32px;padding:0 10px;gap:10px;border-radius:var(--radius-nav);font-size:var(--fs-body);font-weight:400;
+.sgt{margin:14px 10px 4px;padding:0;font-size:var(--fs-small);font-weight:500;color:var(--faint);line-height:16px}
+.nav{min-height:32px;padding:0 10px;gap:10px;border-radius:var(--radius-nav);font-size:var(--fs-body);font-weight:500;
   color:var(--muted);line-height:20px;transition:background-color var(--t-hover) ease,color var(--t-hover) ease}
 .nav svg{width:16px;height:16px;color:currentColor;stroke-width:1.5}
 .nav:hover{background:var(--surface);color:var(--text)}
-.nav[aria-current=true]{background:var(--active);color:var(--text);font-weight:400}
+.nav[aria-current=true]{background:var(--active);color:var(--text);font-weight:500}
 .nav[aria-current=true] svg{color:currentColor}
 .stree{margin:2px 0 4px 16px}
 .st{border-radius:8px;color:var(--muted);font-size:13px;padding:4px 8px}
@@ -1131,6 +1131,20 @@ mark{border-radius:3px}
     padding:0 0 4px;margin-bottom:14px;border-bottom:0}
   .pt-v2 .wrap{padding:0 0 88px}
 }
+/* ═══ 2026-12-07 킷 v2.1 화면 안 — 글꼴 굵기(제목 800~900·본문 500~600), 켜진 칩·고르개는 시스템 색(킷 「켜진 표시」) */
+body{font-weight:500}
+b,strong,th{font-weight:600}
+h2,h3,.ct{font-weight:800}
+.ht-hd h1,.hm-hd h1{font-weight:800!important}
+.chip.on,.chip[aria-pressed=true]{background:var(--pt-c);border-color:var(--pt-c);color:var(--text);font-weight:600}
+.ht-seg button.on{background:var(--pt-c);color:var(--text);font-weight:600}
+/* 본문 바탕엔 시스템 색 그대로 대신 옅은 색(킷: 시스템 색은 머리·켜진 표시·태그·대표 단추에만) */
+.pt-v2 > .main{--accent-pale:color-mix(in srgb,var(--pt-c) 22%,#fff);--acbg:var(--accent-pale)}
+/* 01·02 번호는 쓰지 않음(킷 점검표) — 번호 자리 여백도 거둠 */
+.fldn{display:none!important}
+#p-rec .fld,#rc-today + .fld,.recnote + .fld{padding-left:18px}
+@media(max-width:640px){ .fld{padding-top:16px} }
+.fldh .opt{color:var(--muted)}
 </style>
 </head><body>
 <!-- 2026-11-16 앱 인트로 — 설치한 헤임달 앱을 열 때 헤임달이 뿔피리를 부는 장면을 2초 보여 줍니다 (김현우 팀장).
@@ -1581,14 +1595,14 @@ function profilePage(row, msg=''){
       아래는 <b>모두 선택</b>입니다. 지금 비워두셔도 되고, 나중에
       왼쪽 아래 <b>내 정보</b> 에서 넣으셔도 됩니다.</div>
 
-    <div style="text-align:left;font-size:13px;font-weight:700;color:var(--tx2)">구글 캘린더 계정</div>
+    <div style="text-align:left;font-size:13px;font-weight:600;color:var(--tx2)">구글 캘린더 계정</div>
     <div class="sub" style="text-align:left;margin:2px 0 6px;font-size:12px">
       회의실 예약을 내 예약으로 인식합니다</div>
     <input class="full" id="gml" type="email" placeholder="${esc(row.email||'')}"
       value="${esc(row.google_email||'')}" style="margin-bottom:12px">
 
     ${SLACK_WS.map((w,i)=>`
-      <div style="text-align:left;font-size:13px;font-weight:700;color:var(--tx2)">${esc(w.name)}</div>
+      <div style="text-align:left;font-size:13px;font-weight:600;color:var(--tx2)">${esc(w.name)}</div>
       <div class="sub" style="text-align:left;margin:2px 0 6px;font-size:12px">
         ${esc(w.name)}을 쓰시는 분만 넣으시면 됩니다</div>
       <input class="full sml" type="text" data-k="${esc(w.key)}"
@@ -1815,7 +1829,7 @@ function shell(){
       <button class="btn full" id="acsave-g" style="margin-bottom:6px">구글 캘린더 계정 저장</button>
       ${SLACK_WS.map((w,i)=>`
         <div style="margin-top:10px">
-          <div style="font-size:13px;font-weight:700;color:var(--tx2)">${esc(w.name)}</div>
+          <div style="font-size:13px;font-weight:600;color:var(--tx2)">${esc(w.name)}</div>
           <div class="sub" style="margin:2px 0 6px;font-size:12px">${esc(w.note)}</div>
           <div id="mysl${i}"></div>
           <button class="btn full" type="button" data-mysladd="${i}"
@@ -2972,7 +2986,7 @@ async function upcomingHtml(){
   const T = t => new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',
       hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(t));
   return `<div class="box" style="margin-bottom:18px;padding:14px 16px">
-    <div class="sub" style="margin:0 0 9px;font-size:12.5px;font-weight:700;color:var(--ac)">
+    <div class="sub" style="margin:0 0 9px;font-size:12.5px;font-weight:600;color:var(--ac)">
       앞으로 잡힌 회의 ${evs.length}건 — 아직 녹음하지 않은 예약입니다</div>
     ${evs.map(e=>`<div class="row" style="gap:12px;padding:6px 0;align-items:baseline">
       <span class="sub" style="margin:0;min-width:112px;font-variant-numeric:tabular-nums">
@@ -3144,7 +3158,7 @@ async function drawYgg(m){
     const ents=ids.length ? ((await SB.from('pt_entity').select('id,name').in('id',ids)).data||[]) : [];
     if(cur.m.id!==m.id || !ents.length) return;
     box.innerHTML=`<span style="font-size:13px;color:var(--tx2)">이그드라실</span>
-      ${ents.map(e=>`<a class="pjbtn" style="text-decoration:none" href="${YGG_URL}#entities/${encodeURIComponent(e.id)}" target="_blank" rel="noopener" title="이그드라실에서 ${esc(e.name)} 보기">${esc(e.name)} ↗</a>`).join('')}`;
+      ${ents.map(e=>`<a class="pjbtn" style="text-decoration:none" href="${YGG_URL}#entities/${encodeURIComponent(e.id)}" target="_blank" rel="noopener" title="이그드라실에서 ${esc(e.name)} 보기">${esc(e.name)}</a>`).join('')}`;
     box.style.display='flex';
   }catch(e){}
 }
@@ -3956,7 +3970,7 @@ async function drawHomeConfirm(){
     box.innerHTML=`<div class="hcf"><div class="hcf-h"><b>확정할 회의 ${list.length}건</b>
         <span>내가 담당자인 회의입니다. 회의록을 확인하고 [회의 확정]을 눌러 주세요 · 확정 전에는 참석자에게 초안으로 보입니다</span></div>
       ${list.map(m=>`<button class="hcf-row" data-id="${m.id}"><span class="d">${esc((m.held_on||'').slice(5).replace('-','/'))}</span>
-        <b>${esc(titleParts(m).name||m.title||'회의')}</b><span class="go">확인하고 확정하기 →</span></button>`).join('')}</div>`;
+        <b>${esc(titleParts(m).name||m.title||'회의')}</b><span class="go">확인하고 확정하기</span></button>`).join('')}</div>`;
     box.querySelectorAll('.hcf-row').forEach(b=>b.onclick=()=>openMeeting(b.dataset.id));
   }catch(e){}
 }
@@ -3990,7 +4004,7 @@ function startEdit(){
   if(sub && !$('#mparts')){
     sub.insertAdjacentHTML('afterend',
       '<div style="margin:10px 0;max-width:640px">'
-      + '<div style="font-size:13px;font-weight:700;color:var(--tx2);margin-bottom:5px">참석자</div>'
+      + '<div style="font-size:13px;font-weight:600;color:var(--tx2);margin-bottom:5px">참석자</div>'
       + '<div id="mparts"></div></div>');
     MATT = attInput($('#mparts'), cur.att);
   }
@@ -4231,7 +4245,7 @@ async function renderBrief(){
         <span>${esc(attLine(MATTN[m.id]||[]))}</span>
         ${m.dept?`<span>${esc(m.dept)}</span>`:''}</div>
       <div class="bone">${esc(one||'요약이 아직 없습니다.')}</div>
-      <button class="btn" data-open="${m.id}">회의록 자세히 보기 →</button>
+      <button class="btn" data-open="${m.id}">회의록 자세히 보기</button>
     </div>`;
   };
 
@@ -4277,7 +4291,7 @@ async function drawBriefTo(){
       <div class="box" style="margin-bottom:10px" data-bto="${r.id}">
         <div class="row" style="align-items:center;margin-bottom:8px">
           <input class="bt-name" value="${esc(r.name||'')}" placeholder="이름"
-            style="max-width:150px;font-weight:700">
+            style="max-width:150px;font-weight:600">
           <label class="shlb"><input type="checkbox" class="bt-on" ${r.active?'checked':''}> 보냄</label>
           <button class="btn" data-btdel="${r.id}" style="margin-left:auto;color:var(--err)">삭제</button>
         </div>
@@ -4499,7 +4513,7 @@ async function renderMembers(){
         비워두면 로그인 이메일(${esc(m.email)})로 찾습니다.</div>
       ${SLACK_WS.map((w,i)=>`
         <div style="margin-top:12px">
-          <div style="font-size:13.5px;font-weight:700;color:var(--tx2)">${esc(w.name)}</div>
+          <div style="font-size:13.5px;font-weight:600;color:var(--tx2)">${esc(w.name)}</div>
           <div class="sub" style="margin:2px 0 6px;font-size:12px">${esc(w.note)}</div>
           <div id="mdet-sl${i}"></div>
           <button class="btn" type="button" data-sladd="${i}" style="font-size:13px">+ 이메일 추가</button>
@@ -5752,7 +5766,7 @@ async function renderRec(){
       <div class="recgo">
         <div class="row" style="align-items:center">
           <button class="btn p" id="rc-go" style="min-width:168px;font-size:15px;padding:13px 22px">${on?'■ 녹음 종료':talk?'● 면담 녹음 시작':'● 회의 녹음 시작'}</button>
-          <span id="rc-time" style="font-size:24px;font-weight:700;letter-spacing:1px">0:00</span>
+          <span id="rc-time" style="font-size:24px;font-weight:800;letter-spacing:1px">0:00</span>
           <span id="rc-lv" class="sub" style="margin:0"></span>
         </div>
       </div>
@@ -6309,7 +6323,7 @@ async function renderUpload(){
         <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--tx2);white-space:nowrap">회의 날짜
           <input type="date" id="up-date" style="min-width:150px" title="비워 두면 업로드한 날짜로 저장됩니다"></label>
       </div>
-      <div style="font-size:13px;font-weight:700;color:var(--tx2);margin-bottom:5px">참석자</div>
+      <div style="font-size:13px;font-weight:600;color:var(--tx2);margin-bottom:5px">참석자</div>
       <div id="up-parts" style="margin-bottom:10px"></div>
       ${me.role==='admin'?`<div class="row" style="margin-bottom:9px">
         <select id="up-scope" style="min-width:230px">
@@ -7215,7 +7229,7 @@ async function consentManage(){
 const CSA={co:'', item:0, st:'', q:'', rows:[], logs:[], sel:new Set(), reqs:new Map(), evs:[], imp:false};
 const CS_ST={ok:'동의', no:'동의 안 함', wait:'미응답', old:'이전 버전 동의'};
 function csState(c, k){ if(!c||!c[k]) return 'wait'; if(c[k]==='n') return 'no'; return c.version===CONSENT_VER?'ok':'old'; }
-const csPill=s=>`<span style="font-size:12px;padding:1px 7px;border:1px solid var(--line);${s==='ok'?'font-weight:700':s==='wait'?'color:var(--tx2)':s==='old'?'background:var(--mark);color:var(--markt)':'color:var(--tx2);text-decoration:line-through'}">${CS_ST[s]}</span>`;
+const csPill=s=>`<span style="font-size:12px;padding:1px 7px;border:1px solid var(--line);${s==='ok'?'font-weight:600':s==='wait'?'color:var(--tx2)':s==='old'?'background:var(--mark);color:var(--markt)':'color:var(--tx2);text-decoration:line-through'}">${CS_ST[s]}</span>`;
 async function renderConsent(){
   const el=$('#p-consent');
   el.innerHTML='<h1>동의 관리</h1><div class="sub">불러오는 중…</div>';
@@ -7241,7 +7255,7 @@ function consentDraw(){
     && (!CSA.q||((r.m.name||'')+(r.m.dept||'')).includes(CSA.q)));
   const stat=CS_ITEMS.map(it=>{ const c={ok:0,no:0,wait:0,old:0}; all.forEach(r=>c[csState(r.c,it.k)]++);
     return `<div style="border:1px solid var(--line);background:var(--s1);padding:10px 12px;flex:1;min-width:170px">
-      <div style="font-size:12.5px;font-weight:700;margin-bottom:4px">${it.no} ${it.short}</div>
+      <div style="font-size:12.5px;font-weight:600;margin-bottom:4px">${it.no} ${it.short}</div>
       <div class="sub" style="margin:0;font-size:12px">동의 ${c.ok} · 안 함 ${c.no} · 미응답 ${c.wait}${c.old?` · 이전 버전 ${c.old}`:''}</div></div>`; }).join('');
   // 동의 요청은 「미응답」 과 「이전 버전 동의」 인 사람에게만, 7일에 한 번 보냅니다. 「동의 안 함」 인 사람에게는 다시 보내지 않습니다.
   const reqOf=r=>CSA.reqs.get(r.m.id);
