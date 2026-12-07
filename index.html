@@ -1110,6 +1110,16 @@ mark{border-radius:3px}
 .pt-app.pt-v2{align-content:start}
 /* 머리 로고와 숫자 사이를 조금 띄움 */
 .pt-v2 .pt-head-logo{right:calc(100% + 18px)}
+/* 단추 묶음([‹ 날짜 ›], [+ 예약 · 문제 신고])은 줄이 바뀌어도 갈라지지 않게. 좁은 화면에서는 묶음마다 한 줄 */
+.pt-grp{display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap}
+@media(max-width:760px){
+  .ht-nav{width:100%;row-gap:10px}
+  .ht-nav > .ht-seg,.ht-nav > .ht-date,.ht-nav > .ht-act{flex:1 1 100%}
+  .ht-nav > .ht-seg > button{flex:1}
+  .ht-nav > .ht-date{justify-content:space-between}
+  .ht-nav > .ht-date b{min-width:0;flex:1}
+  .cal-date{flex:1 1 100%}
+}
 /* 좁은 화면 가로 메뉴 줄 — 오른쪽에 더 있으면 끝을 흐리게(잘린 글자가 아니라 옆으로 밀리는 줄로 보이게). 끝까지 밀면 흐림 없음 */
 @media(max-width:1100px){
   .pt-v2 > .side[data-more="1"]{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
@@ -2259,12 +2269,12 @@ async function renderCal(){
     <div class="sub">회의실 예약 중 우리 그룹 것만 보입니다. 예약을 누르면 그 회의를 녹음하거나 회의록을 엽니다
        · 여기서 예약하면 건물 공용 구글 캘린더(★회의실★)에도 같이 적힙니다</div>
     <div class="row" style="margin-bottom:14px;flex-wrap:wrap">
-      <button class="btn p" id="cbook">+ 회의실 예약</button>
-      <button class="btn" id="cissue">문제 신고</button>
-      <button class="btn" id="cprev">←</button>
+      <span class="pt-grp"><button class="btn p" id="cbook">+ 회의실 예약</button>
+      <button class="btn" id="cissue">문제 신고</button></span>
+      <span class="pt-grp cal-date"><button class="btn" id="cprev">←</button>
       <button class="btn" id="ctoday">오늘</button>
       <button class="btn" id="cnext">→</button>
-      <b style="font-size:16px;margin:0 8px">${esc(title)}</b>
+      <b style="font-size:16px;margin:0 8px">${esc(title)}</b></span>
       <div class="chips" style="margin:0 0 0 auto">
         ${MODES.map(([k,l])=>`<button class="chip${CAL.mode===k?' on':''}" data-mode="${k}">${l}</button>`).join('')}
       </div>
@@ -2878,10 +2888,10 @@ async function drawHomeTL(){
   box.innerHTML=`<div class="ht-hd"><h1>회의실 일정</h1>
       <div class="ht-nav">
         <div class="ht-seg"><button data-s="all" class="${HT.scope==='all'?'on':''}">전체 회의실</button><button data-s="mine" class="${HT.scope==='mine'?'on':''}">내 회의만</button></div>
-        <button class="btn" id="ht-prev" aria-label="전날">‹</button><b>${esc(label)}</b><button class="btn" id="ht-next" aria-label="다음날">›</button>
-        ${kd!==today?'<button class="btn" id="ht-today">오늘</button>':''}
-        <button class="btn p" id="ht-book">+ 예약</button>
-        <button class="btn" id="ht-issue">문제 신고</button>
+        <span class="pt-grp ht-date"><button class="btn" id="ht-prev" aria-label="전날">‹</button><b>${esc(label)}</b><button class="btn" id="ht-next" aria-label="다음날">›</button>
+        ${kd!==today?'<button class="btn" id="ht-today">오늘</button>':''}</span>
+        <span class="pt-grp ht-act"><button class="btn p" id="ht-book">+ 예약</button>
+        <button class="btn" id="ht-issue">문제 신고</button></span>
       </div></div>
     ${cal.error?`<div class="empty">예약을 불러오지 못했습니다 · ${esc(cal.error.message)}</div>`:`
     <div class="ht-tl"><div class="ht-in">${h}</div>
