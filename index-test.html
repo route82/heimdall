@@ -1110,6 +1110,10 @@ mark{border-radius:3px}
 .pt-app.pt-v2{align-content:start}
 /* 머리 로고와 숫자 사이를 조금 띄움 */
 .pt-v2 .pt-head-logo{right:calc(100% + 18px)}
+/* 좁은 화면 가로 메뉴 줄 — 오른쪽에 더 있으면 끝을 흐리게(잘린 글자가 아니라 옆으로 밀리는 줄로 보이게). 끝까지 밀면 흐림 없음 */
+@media(max-width:1100px){
+  .pt-v2 > .side[data-more="1"]{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
+}
 @media(max-width:1100px){
   .pt-v2 > .side{position:static;max-height:none;flex-direction:row;overflow-x:auto;overflow-y:hidden;
     padding:0 0 4px;margin-bottom:14px;border-bottom:0}
@@ -1642,8 +1646,11 @@ function ptKeepActiveInView(bar){
   const f=()=>{ if(innerWidth>1100) return; const a=bar.querySelector('.nav[aria-current="true"]'); if(!a) return;
     const br=bar.getBoundingClientRect(), ar=a.getBoundingClientRect();
     if(ar.left<br.left || ar.right>br.right) bar.scrollLeft += ar.left-br.left-(bar.clientWidth-ar.width)/2; };
-  new MutationObserver(f).observe(bar,{subtree:true,attributes:true,attributeFilter:['aria-current']});
-  f();
+  // 오른쪽에 더 있는지 표시(CSS 가 끝을 흐리게) — 끝까지 밀면 지움
+  const more=()=>bar.setAttribute('data-more', innerWidth<=1100 && bar.scrollLeft+bar.clientWidth<bar.scrollWidth-2 ? '1' : '0');
+  new MutationObserver(()=>{ f(); more(); }).observe(bar,{subtree:true,attributes:true,attributeFilter:['aria-current']});
+  bar.addEventListener('scroll',more,{passive:true}); addEventListener('resize',more);
+  f(); more();
 }
 // 색 머리 숫자 3개 — 모두 「내」 기준: 오늘 남은 회의(회의실 일정) · 내가 확정할 회의 · 내 이름이 담당인 열린 할 일
 async function loadPantheonNums(){
