@@ -1145,6 +1145,9 @@ h2,h3,.ct{font-weight:800}
 #p-rec .fld,#rc-today + .fld,.recnote + .fld{padding-left:18px}
 @media(max-width:640px){ .fld{padding-top:16px} }
 .fldh .opt{color:var(--muted)}
+/* 화면 안 인라인 상자(테두리 선 + 흰 바탕)도 킷 카드 모서리, 바탕 위에 그대로 놓이던 표는 판 위에 */
+.pt-v2 .page [style*="border:1px solid var(--line)"],.pt-v2 .page [style*="border:1px solid var(--line2)"]{border-radius:var(--radius-row)}
+#p-consent div[style="overflow-x:auto"]{background:var(--surface);border-radius:var(--radius-card);padding:6px 12px 10px}
 </style>
 </head><body>
 <!-- 2026-11-16 앱 인트로 — 설치한 헤임달 앱을 열 때 헤임달이 뿔피리를 부는 장면을 2초 보여 줍니다 (김현우 팀장).
