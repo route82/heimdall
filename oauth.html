@@ -8,6 +8,7 @@
 <!-- 2026-11-20 이그드라실·궁니르 Claude 커넥터 로그인·동의 화면 (Supabase OAuth 2.1 서버의 Authorization Path)
      Claude → Supabase /auth/v1/oauth/authorize → 이 화면(?authorization_id=…) → 로그인(슬랙·이메일) → 연결 허용 → Claude 로 돌아감
      헤임달과 같은 주소라 헤임달에 로그인되어 있으면 그 로그인을 그대로 씁니다 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800;900&display=swap">
 <style>
 :root{--bg:#f4f5f3;--card:#fff;--ink:#1d2622;--muted:#5f6b64;--line:#e2e6e3;--acc:#183d32;--err:#b3412f}
 @media (prefers-color-scheme:dark){:root{--bg:#151917;--card:#1e2420;--ink:#e8ece9;--muted:#a3ada7;--line:#2f3732;--acc:#7cc4a2;--err:#f08b77}}
@@ -30,6 +31,16 @@ input{display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 12px;b
 .who{background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:14px}
 .dots i{animation:b 1.2s infinite;font-style:normal}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
 @keyframes b{0%,80%,100%{opacity:.2}40%{opacity:1}}
+/* 2026-12-07 판테온 킷 v2.1 — 글꼴·색만(Claude 연결 화면이라 윗줄 없음). 밝은 화면 하나 */
+:root{--bg:#E9E7E1;--card:#FBFAF7;--ink:#151513;--muted:#5D5B55;--line:#D6D2C9;--acc:#151513;--err:#C2412D;color-scheme:light}
+body{font-family:"Gothic A1","Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:500;word-break:keep-all;overflow-wrap:break-word}
+h1{font-weight:800}
+b,strong{font-weight:600}
+.card{border-radius:18px;border-color:#E6E3DC}
+button,.btn{border-radius:999px;background:#fff}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+input{background:#fff}
+.who{background:#EFEDE7}
 </style>
 </head>
 <body>

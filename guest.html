@@ -8,6 +8,7 @@
 <!-- 2026-11-16 손님 녹음 동의 페이지 (홍석진 대표 11/15 · 시안 guest-mock.html)
      회의 안내 메일의 링크로 엽니다. 로그인이 없고, 링크에 든 긴 표시(t=…)를 아는 사람만 자기 것을 봅니다.
      노란 칸은 회사가 정해 채울 값이고 법무 검토 전입니다. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800;900&display=swap">
 <style>
 :root{--bg:#f6f5f2;--s1:#fff;--tx:#161616;--tx2:#6b6b6b;--line:#dcd9d2;--ac:#161616;--mark:#fdecae}
 @media (prefers-color-scheme:dark){:root{--bg:#111;--s1:#1a1a1a;--tx:#f2f2f2;--tx2:#a0a0a0;--line:#333;--ac:#f2f2f2;--mark:#5a4a12}}
@@ -27,6 +28,13 @@ mark{background:var(--mark);color:inherit;padding:0 3px}
 button{font:inherit;font-weight:700;padding:13px 22px;border:1px solid var(--ac);background:var(--ac);color:var(--bg);cursor:pointer}
 button:disabled{opacity:.4;cursor:default}
 .note{font-size:13px;color:var(--tx2);margin-top:14px}
+/* 2026-12-07 판테온 킷 v2.1 — 글꼴·색만(손님이 여는 화면이라 윗줄·시스템 아이콘·로그아웃 없음). 밝은 화면 하나 */
+:root{--bg:#E9E7E1;--s1:#ffffff;--tx:#151513;--tx2:#5D5B55;--line:#E6E3DC;--ac:#151513;--mark:#fbf4e6;color-scheme:light}
+body{font-family:"Gothic A1","Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:500;word-break:keep-all;overflow-wrap:break-word}
+h1{font-weight:800}
+.card h2,b,strong{font-weight:600}
+.card{border-radius:12px}
+button{border-radius:999px;font-weight:600;color:#fff}
 </style>
 </head>
 <body>
