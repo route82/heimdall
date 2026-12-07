@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head>
+<html lang="ko" data-sys="heimdall"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>헤임달</title>
 <link rel="manifest" href="./manifest.webmanifest">
@@ -10,7 +10,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap">
 <!-- 판테온 디자인 기준 v1 — pantheon-map.vercel.app/design/tokens.css 를 그대로 복사한 파일 -->
-<link rel="stylesheet" href="./assets/pantheon-tokens.css">
+<!-- 2026-12-07 판테온 디자인 킷 v2.1(색 타일) — 시험 화면부터. 킷 파일은 assets/pantheon/ 에 그대로 복사(고치지 않음) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="./assets/pantheon/pantheon-tokens-v2.css">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1086,6 +1088,23 @@ mark{border-radius:3px}
   .login{margin:6vh auto;width:calc(100% - 32px);max-width:400px;padding:28px 20px}
   .bar{border-radius:0;border:0;border-top:1px solid var(--border)}
 }
+/* ═══ 2026-12-07 판테온 v2 색 타일 셸 — 윗줄·색 머리·스크롤 줄은 assets/pantheon/pantheon-top.js 가 그립니다.
+   기존 사이드바(.side)·본문(.main)을 v2 격자(왼쪽 메뉴 + 일하는 칸)에 앉히는 값만 여기 둡니다. */
+.pt-v2 > .side{position:sticky;top:calc(var(--pt-mini-h) + 12px);left:auto;bottom:auto;width:auto;z-index:1;
+  background:transparent;border-right:0;padding:0;transform:none;box-shadow:none;overflow-y:auto;
+  max-height:calc(100svh - var(--pt-mini-h) - 24px)}
+.pt-v2 > .main{margin-left:0;min-height:0}
+.pt-v2 .wrap{max-width:none;margin:0;padding:0 0 80px}
+.pt-v2 .mtop{display:none!important}
+.pt-v2 .side .pt-brand{display:none}
+.pt-v2 .side .pt-me .avatar{display:none}
+.pt-v2 .pt-head h1{font-family:var(--font)}
+.pt-v2 .page > h1:not([style]),.pt-v2 .bkhd > h1,.pt-v2 .mttl{font-weight:800}
+@media(max-width:1100px){
+  .pt-v2 > .side{position:static;max-height:none;flex-direction:row;overflow-x:auto;overflow-y:hidden;
+    padding:0 0 4px;margin-bottom:14px;border-bottom:0}
+  .pt-v2 .wrap{padding:0 0 88px}
+}
 </style>
 </head><body>
 <!-- 2026-11-16 앱 인트로 — 설치한 헤임달 앱을 열 때 헤임달이 뿔피리를 부는 장면을 2초 보여 줍니다 (김현우 팀장).
@@ -1598,6 +1617,27 @@ const svgIco = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 // 2026-11-16 김현우 팀장 — 같은 건물을 쓰는 다른 그룹 법인은 회의실 예약만 씁니다 (녹음·회의록 없음)
 const BOOK_ONLY_COS = ['마이옵티멀'];
 const isBookOnly = () => !!(me && BOOK_ONLY_COS.includes((me.company||'').trim()));
+// 2026-12-07 판테온 디자인 킷 v2.1 — 킷의 pantheon-top.js 는 읽힐 때 한 번 #pantheon-top 을 그립니다.
+// 헤임달은 로그인 뒤 shell() 이 화면을 만들므로, 그때마다 스크립트를 새로 붙여 그리게 하고 로그아웃·숫자를 잇습니다.
+function mountPantheonTop(onOut){
+  const s=document.createElement('script');
+  s.src='./assets/pantheon/pantheon-top.js?v=2.1';
+  s.onload=()=>{ s.remove(); if(window.PantheonTop){ PantheonTop.onLogout=onOut; loadPantheonNums(); } };
+  document.body.appendChild(s);
+}
+// 색 머리 숫자 3개 — 모두 「내」 기준: 오늘 남은 회의(회의실 일정) · 내가 확정할 회의 · 내 이름이 담당인 열린 할 일
+async function loadPantheonNums(){
+  if(!window.PantheonTop || !me) return;
+  try{
+    const now=new Date(), kd=ymd(now), end=new Date(kd+'T23:59:59+09:00');
+    const c=r=>(r && !r.error && typeof r.count==='number') ? r.count : '–';
+    const [a,b,d]=await Promise.all([
+      SB.from('hd_cal_event').select('uid',{count:'exact',head:true}).gte('starts_at',now.toISOString()).lte('starts_at',end.toISOString()),
+      SB.from('hd_meeting').select('id',{count:'exact',head:true}).eq('confirm_rule',true).eq('confirm_owner_id',me.id).eq('status','review').neq('visibility','private'),
+      me.name ? SB.from('hd_action').select('id',{count:'exact',head:true}).eq('owner_name',me.name).eq('state','open') : null]);
+    PantheonTop.setNums([[c(a),'오늘 남은 회의'],[c(b),'확정 기다림'],[c(d),'내 할 일']]);
+  }catch(e){}
+}
 function shell(){
   // 사이드바는 묶음으로 보여줍니다 — 자주 쓰는 것 → 정리 → 관리 순
   // 「쓰기 → 보기 → 물어보기」 순서. 하는 일 기준으로 묶습니다.
@@ -1619,11 +1659,17 @@ function shell(){
   // 2026-11-22 판테온 디자인 기준 v1 — 「홈」 메뉴 대신 왼쪽 위 로고가 홈입니다. 사용 매뉴얼은 아래쪽으로.
   // 홈 단추(data-v="home")는 화면에 보이지 않게 남겨 둡니다 — route() 가 메뉴에 있는 화면인지 볼 때 씁니다.
   const brand = `<a class="pt-brand" href="#/home" id="brandhome"><img src="./assets/brand/heimdall.png" alt=""><span><b>헤임달</b><small>회의 기록</small></span></a>`;
-  const PANTHEON = 'https://pantheon-map.vercel.app';
+  const PANTHEON = 'https://huginn-web-three.vercel.app/home';   // 12-07 판테온 지도 → 판테온 홈
 
+  // 2026-12-07 판테온 v2.1 — 윗줄·색 머리 자리표시(#pantheon-top)를 격자 맨 앞에 두고, 사이드바·본문을 v2 격자로 감쌉니다
+  const ptIni = (()=>{ const n=(me.name||'').trim(); return /^[가-힣]{3}$/.test(n) ? n.slice(1) : n.slice(0,2); })();
   $('#app').innerHTML = `
    <div class="scrim" id="scrim"></div>
-   <aside class="side" id="side">
+   <div class="pt-app pt-v2">
+   <div id="pantheon-top" data-desc="회의를 녹음하고 회의록과 할 일을 만들어 각 시스템에 넘겨요."
+     data-nums='[["–","오늘 남은 회의"],["–","확정 기다림"],["–","내 할 일"]]'
+     data-initials="${esc(ptIni||'나')}" data-logos="./assets/pantheon/logos/"></div>
+   <aside class="side pt-sidebar" id="side">
      ${brand}
      <button class="nav" data-v="home" hidden aria-hidden="true" tabindex="-1">홈</button>
      ${groups.map(([t,items])=>`<div class="sgroup">
@@ -1632,7 +1678,7 @@ function shell(){
      </div>`).join('')}
      <div class="sfoot">
        <button class="nav" data-v="guide">${svgIco('guide')}<span>사용 매뉴얼</span></button>
-       <a class="pt-nav-item pt-pantheon" href="${PANTHEON}"><img src="./assets/brand/pantheon.png" alt="">판테온 지도</a>
+       <a class="pt-nav-item pt-pantheon" href="${PANTHEON}"><img src="./assets/pantheon/logos/pantheon.webp" alt="">판테온</a>
        <div class="pt-me" id="mebtn" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" title="내 정보 · 로그아웃">
          <span class="avatar">${esc((me.name||'?').slice(0,1))}</span>
          <div class="meinfo"><b class="who">${esc(me.name)}</b><span>${ROLE[me.role]||me.role}</span></div>
@@ -1647,7 +1693,7 @@ function shell(){
        </div>
      </div>
    </aside>
-   <div class="main">
+   <div class="main pt-canvas">
      <div class="mtop">
        <button class="burger" id="burger" aria-label="메뉴 열기">
          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -1666,6 +1712,7 @@ function shell(){
        <div class="page" id="p-meeting"></div><div class="page" id="p-consent"></div>
        <div class="page" id="p-book"></div>
      </div>
+   </div>
    </div>`;
 
   // 「회의록」 메뉴 밑에 폴더 나무를 바로 보여줍니다 (폴더 메뉴는 회의록에 합쳤습니다)
@@ -1708,6 +1755,7 @@ function shell(){
     localStorage.setItem('hd_auto','0'); sessionStorage.removeItem('hd_live');
     await SB.auth.signOut({scope:'local'}); location.reload();};
   $('#out').onclick = logout;
+  mountPantheonTop(logout);
   const si=$('#selfinfo');
   if(si) si.onclick=()=>{
     const ex=$('#selfbox'); if(ex) return ex.remove();

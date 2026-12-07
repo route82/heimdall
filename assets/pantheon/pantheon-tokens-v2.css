@@ -1,0 +1,212 @@
+/* 판테온 디자인 기준 v2 · 색 타일 (2026-12-06) — v1(2026-11-22, 흰 바탕·청록)을 바꾼 것.
+   모든 판테온 시스템(후긴·노른·프리그/뇨르드·브라기·게피온)이 이 파일을 app/pantheon-tokens.css 로 그대로 복사해 쓴다.
+   원본: pantheon-home-roadmap/design-kit/pantheon-tokens-v2.css. 바꿀 때는 원본을 먼저 고치고 각 복사본을 덮어쓴다.
+   v1과 변수·클래스 이름은 같다(기존 화면이 그대로 따라온다). 바뀐 것: 따뜻한 회색 바탕, Gothic A1, 청록 대신 검정 행동색,
+   시스템 색(--pt-c), 그리고 v2 셸(윗줄 pt-topbar · 색 머리 pt-head · 스크롤 줄 pt-mini).
+   글꼴 불러오기(레이아웃 <head>에):
+     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800;900&display=swap">
+   시스템 표시: <html data-sys="norn"> 처럼 자기 키를 단다(huginn·heimdall·norn·gefjon·frigg·gungnir·yggdrasil·bragi·sindri·kvasir·ratatoskr·mimir). */
+
+:root {
+  /* 면 */
+  --ground: #E9E7E1;        /* 바탕(따뜻한 회색) */
+  --surface: #FBFAF7;       /* 패널(일하는 칸) */
+  --raised: #ffffff;        /* 패널 안 카드·줄 */
+  --active: #FBFAF7;        /* 선택된 메뉴(바탕 위) */
+  /* 선 */
+  --border: #E6E3DC;        /* 카드 테두리, 사이드바 오른쪽 선 */
+  --rule: #E6E3DC;          /* 목록 줄 사이 */
+  --control: #D6D2C9;       /* 버튼·입력 테두리 */
+  /* 글자 */
+  --text: #151513;
+  --muted: #5D5B55;         /* 보조 글자 */
+  --faint: #66635C;         /* 힌트·단축키 */
+  /* 행동색: 검정. 시스템 색(--pt-c)은 머리·켜진 표시·옅은 강조에만 */
+  --accent: #151513;
+  --accent-hover: #3a3b37;
+  --accent-pale: var(--pt-c, #EFEDE7);
+  --accent-ink: #151513;
+  --primary: #151513;       /* 주 버튼(검정) */
+  --primary-hover: #3a3b37;
+  --primary-ink: #ffffff;
+  /* 상태 */
+  --negative: #C2412D; --negative-pale: #F6DCD6; --negative-line: #EBB9AE; --negative-ink: #7a1b13;
+  --warning: #b07a2c;  --warning-pale: #fbf4e6;  --warning-line: #e0b973;  --warning-ink: #6b4a22;
+  --positive: #1b6e66; --positive-pale: #e3f0ee;
+  --pill-neutral-bg: #EFEDE7; --pill-neutral-ink: #3d3d3a;
+  /* 모양 */
+  --radius-card: 18px;      /* 패널 */
+  --radius-row: 12px;       /* 카드·줄·입력 */
+  --radius-nav: 10px;       /* 메뉴 항목 */
+  --radius-control: 999px;  /* 버튼·칩 */
+  /* 간격·크기 */
+  --sidebar-width: 200px;
+  --gap: 16px;
+  --pad: 20px;
+  --content-max: 1360px;
+  /* 글자 크기 (줄 높이 20px 기준) */
+  --fs-title: 32px;         /* 페이지 제목 */
+  --fs-section: 14px;       /* 패널 제목 */
+  --fs-body: 14px;
+  --fs-small: 12px;
+  --font: "Gothic A1", "Pretendard Variable", Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --serif: var(--font);     /* v2: 제목도 같은 고딕(굵기로 위계) */
+  /* 움직임 */
+  --t-hover: 120ms; --t-press: 90ms;
+  /* 시스템 색 (색 타일) */
+  --pt-huginn: #D9C2D9; --pt-heimdall: #E5603F; --pt-norn: #B8C7A8; --pt-gefjon: #F2C94C; --pt-frigg: #B9C3E6;
+  --pt-gungnir: #C9B79C; --pt-yggdrasil: #9FC9C0; --pt-bragi: #EBA98F; --pt-sindri: #A9A49B; --pt-kvasir: #E8B4C0; --pt-ratatoskr: #C7C27A; --pt-mimir: #9AB0C9;
+  --pt-c: #EFEDE7;
+  --pt-mini-h: 48px;
+  /* 판테온 지도 */
+  --pantheon-url: "https://pantheon-map.vercel.app";
+}
+@media (max-width: 760px) { :root { --fs-title: 22px; } }
+
+/* ── 공통 셸 (접두어 pt- : 각 시스템의 기존 클래스와 겹치지 않게) ──
+   <div class="pt-app">
+     <aside class="pt-sidebar">
+       <a class="pt-brand" href="/"><img src="/brand/logo.png" alt=""><span><b>노른</b><small>더올마이티</small></span></a>
+       <nav class="pt-nav"> <a class="pt-nav-item" aria-current="page">…</a> … </nav>
+       <div class="pt-bottom"> … <a class="pt-nav-item pt-pantheon" href="https://pantheon-map.vercel.app">판테온 지도</a> <div class="pt-me">…</div></div>
+     </aside>
+     <main class="pt-canvas"><div class="pt-column">…</div></main>
+   </div> */
+.pt-app { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); min-height: 100svh; background: var(--ground); }
+.pt-sidebar { position: sticky; top: 0; height: 100svh; overflow-y: auto; display: flex; flex-direction: column; padding: 20px 12px; border-right: 1px solid var(--border); background: var(--ground); }
+.pt-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 16px; color: var(--text); text-decoration: none; border-radius: 12px; }
+.pt-brand img { width: 28px; height: 28px; flex: none; object-fit: contain; }
+.pt-brand b { display: block; font-size: 15px; font-weight: 600; line-height: 18px; }
+.pt-brand small { display: block; font-size: var(--fs-small); color: var(--muted); line-height: 16px; }
+.pt-brand:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.pt-nav { display: grid; gap: 2px; }
+.pt-nav-item { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 0 10px; border-radius: var(--radius-nav); color: var(--muted); font-size: var(--fs-body); text-decoration: none; transition: background-color var(--t-hover) ease, color var(--t-hover) ease; }
+.pt-nav-item svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.pt-nav-item .count { margin-left: auto; font-size: var(--fs-small); color: var(--text); }
+.pt-nav-item:hover { background: var(--surface); color: var(--text); }
+.pt-nav-item[aria-current="page"] { background: var(--active); color: var(--text); }
+.pt-nav-label { margin: 14px 10px 4px; font-size: var(--fs-small); color: var(--faint); }
+.pt-bottom { margin-top: auto; display: grid; gap: 2px; padding-top: 12px; }
+.pt-pantheon { border: 1px solid var(--border); }
+.pt-pantheon img { width: 16px; height: 16px; object-fit: contain; }
+.pt-me { display: flex; align-items: center; gap: 10px; padding: 10px; }
+.pt-me .avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: var(--accent-pale); color: var(--accent-ink); flex: none; }
+.pt-me b { display: block; font-weight: 500; }
+.pt-me span { display: block; font-size: var(--fs-small); color: var(--muted); line-height: 16px; }
+.pt-canvas { min-width: 0; padding: 64px 32px 120px; }
+.pt-column { max-width: var(--content-max); margin: 0 auto; }
+.pt-title { font-family: var(--serif); font-size: var(--fs-title); line-height: 1.25; font-weight: 900; letter-spacing: -0.02em; text-wrap: balance; }
+.pt-sub { margin-top: 12px; font-size: 15px; color: var(--muted); }
+
+/* 1100px 아래: 사이드바 → 위 막대(로고 + 가로로 밀리는 메뉴) */
+@media (max-width: 1100px) {
+  .pt-app { grid-template-columns: minmax(0, 1fr); }
+  .pt-sidebar { position: sticky; z-index: 5; height: auto; flex-direction: row; align-items: center; gap: 8px; padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--border); overflow-x: auto; overflow-y: hidden; }
+  .pt-brand { padding: 0 6px 0 0; }
+  .pt-brand small { display: none; }
+  .pt-nav, .pt-bottom { display: flex; gap: 2px; margin: 0; padding: 0; }
+  .pt-nav-item { min-height: 40px; white-space: nowrap; }
+  .pt-nav-label, .pt-me { display: none; }
+  .pt-canvas { padding: 32px 20px 96px; }
+}
+@media (max-width: 760px) { .pt-canvas { padding: 24px 16px 88px; } }
+
+/* ── 기본 부품 ── */
+.pt-panel { background: var(--surface); border-radius: var(--radius-card); padding: var(--pad); min-width: 0; }
+.pt-card { background: var(--raised); border: 1px solid var(--border); border-radius: var(--radius-row); padding: 10px 14px; transition: border-color var(--t-hover) ease; }
+.pt-card:hover { border-color: #d6d6d3; }
+.pt-chip { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px; background: var(--pill-neutral-bg); color: var(--pill-neutral-ink); font-size: var(--fs-small); font-weight: 500; }
+.pt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: var(--radius-control); border: 1px solid var(--control); background: var(--raised); color: var(--text); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: background-color var(--t-hover) ease, transform var(--t-press) ease; }
+.pt-btn:hover { background: var(--surface); }
+.pt-btn:active { transform: translateY(1px); }
+.pt-btn.primary { background: var(--primary); color: var(--primary-ink); border-color: transparent; }
+.pt-btn.primary:hover { background: var(--primary-hover); }
+.pt-btn.accent { height: 36px; padding: 0 16px; background: var(--accent); color: #fff; border-color: transparent; font-size: 14px; }
+.pt-btn.accent:hover { background: var(--accent-hover); }
+.pt-btn.quiet { border-color: transparent; background: transparent; color: var(--muted); }
+.pt-btn.quiet:hover { background: var(--active); color: var(--text); }
+.pt-input { height: 36px; padding: 0 12px; border: 1px solid var(--control); border-radius: 10px; background: var(--raised); color: var(--text); font: inherit; }
+.pt-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ════════ v2 · 색 타일 셸 ════════ */
+[data-sys="huginn"]{--pt-c:var(--pt-huginn)} [data-sys="heimdall"]{--pt-c:var(--pt-heimdall)} [data-sys="norn"]{--pt-c:var(--pt-norn)}
+[data-sys="gefjon"]{--pt-c:var(--pt-gefjon)} [data-sys="frigg"]{--pt-c:var(--pt-frigg)} [data-sys="gungnir"]{--pt-c:var(--pt-gungnir)}
+[data-sys="yggdrasil"]{--pt-c:var(--pt-yggdrasil)} [data-sys="bragi"]{--pt-c:var(--pt-bragi)} [data-sys="sindri"]{--pt-c:var(--pt-sindri)} [data-sys="kvasir"]{--pt-c:var(--pt-kvasir)} [data-sys="ratatoskr"]{--pt-c:var(--pt-ratatoskr)} [data-sys="mimir"]{--pt-c:var(--pt-mimir)}
+body { background: var(--ground); }
+:focus-visible { outline-color: var(--text); }
+
+/* v2 배치: 윗줄·색 머리를 맨 위 전체 폭에, 그 아래 왼쪽 메뉴 + 일하는 칸
+   <div class="pt-app pt-v2">
+     <header class="pt-topbar">…</header>      ← 판테온 로고 · 시스템 아이콘 · 오른쪽(이름 → 로그아웃)
+     <div class="pt-mini">…</div>               ← 스크롤하면 붙는 얇은 줄(스크립트가 .is-shown)
+     <section class="pt-head">…</section>       ← 시스템 색 · 이름 · 한 줄 설명 · 로고 · 내 숫자 3개
+     <aside class="pt-sidebar">…</aside>       ← 기존 메뉴 그대로(내 일 → 팀 작업 → 설정)
+     <main class="pt-canvas">…</main>
+   </div> */
+.pt-app.pt-v2 { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); grid-template-areas: "bar bar" "head head" "side main"; column-gap: 20px; align-items: start; max-width: 1440px; margin: 0 auto; padding: 18px 40px 40px; background: var(--ground); min-height: 100svh; }
+.pt-v2 > .pt-topbar { grid-area: bar; }
+.pt-v2 > .pt-head { grid-area: head; }
+.pt-v2 > .pt-sidebar { grid-area: side; position: sticky; top: calc(var(--pt-mini-h) + 12px); height: auto; max-height: calc(100svh - var(--pt-mini-h) - 24px); padding: 0; border-right: 0; background: transparent; }
+.pt-v2 > .pt-sidebar .pt-brand { display: none; }           /* 이름은 색 머리에 있다 */
+.pt-v2 > .pt-canvas { grid-area: main; padding: 0 0 80px; }
+.pt-v2 .pt-column { max-width: none; }
+
+.pt-topbar { display: flex; align-items: center; gap: 22px; margin-bottom: 18px; font-weight: 500; color: var(--text); }
+.pt-topbar a { color: inherit; text-decoration: none; }
+.pt-topbar .pt-home-brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 15px; }
+.pt-topbar .pt-home-brand img { width: 24px; height: 24px; object-fit: contain; }
+.pt-topbar .pt-home-link { color: var(--muted); }
+.pt-switch { display: flex; gap: 4px; margin-left: 8px; }
+.pt-switch a { display: block; width: 26px; height: 26px; border-radius: 7px; padding: 3px; background: var(--surface); opacity: .55; transition: opacity var(--t-hover) ease; }
+.pt-switch a:hover { opacity: .9; }
+.pt-switch img { display: block; width: 100%; height: 100%; object-fit: contain; filter: grayscale(1); }
+.pt-switch a[aria-current="page"] { opacity: 1; background: var(--pt-c); }
+.pt-switch a[aria-current="page"] img { filter: none; }
+.pt-topbar .pt-top-right { margin-left: auto; display: flex; gap: 14px; align-items: center; color: var(--muted); }
+.pt-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--text); color: #fff; display: grid; place-items: center; font-size: 11.5px; font-weight: 700; flex: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; }
+.pt-avatar:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+/* 이름 동그라미를 누르면 나오는 작은 메뉴 */
+.pt-acct { position: relative; }
+.pt-acct-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 70; min-width: 132px; padding: 6px; background: var(--surface); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.14), 0 0 0 1px rgba(0,0,0,.05); }
+.pt-acct-menu button { display: block; width: 100%; text-align: left; padding: 9px 12px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer; }
+.pt-acct-menu button:hover, .pt-acct-menu button:focus-visible { background: rgba(0,0,0,.06); outline: none; }
+.pt-acct-menu button:disabled { opacity: .55; cursor: default; }
+
+.pt-head { position: relative; background: var(--pt-c); border-radius: var(--radius-card); padding: 22px 26px; min-height: 168px; overflow: hidden; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 18px; color: var(--text); }
+.pt-head h1 { font-size: 44px; font-weight: 900; letter-spacing: -.045em; margin: 0; line-height: 1; }
+.pt-head p { margin: 8px 0 0; font-size: 13.5px; max-width: 40em; }
+.pt-lock { display: inline-block; font-size: 11px; font-weight: 800; background: var(--text); color: #fff; padding: 2px 7px; border-radius: 5px; vertical-align: 10px; margin-left: 8px; letter-spacing: 0; }
+.pt-nums-wrap { position: relative; display: flex; }
+.pt-head-logo { position: absolute; right: calc(100% + 8px); bottom: -82px; width: 300px; pointer-events: none; mix-blend-mode: multiply; filter: grayscale(1) contrast(1.5) brightness(1.12); }
+.pt-nums { display: flex; gap: 30px; position: relative; }
+.pt-nums div { font-size: 12px; font-weight: 600; }
+.pt-nums strong { display: block; font-size: 44px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+
+.pt-mini { position: fixed; top: 0; left: 0; right: 0; z-index: 50; background: var(--pt-c); transform: translateY(-100%); transition: transform .18s ease-out; box-shadow: 0 1px 0 rgba(0,0,0,.08); }
+.pt-mini.is-shown { transform: none; }
+.pt-mini-in { max-width: 1440px; margin: 0 auto; padding: 0 40px; height: var(--pt-mini-h); display: flex; align-items: center; gap: 12px; font-weight: 600; color: var(--text); }
+.pt-mini-in a { color: inherit; text-decoration: none; }
+.pt-mini .pt-home-link { opacity: .7; margin-right: 6px; }
+.pt-mini-logo { width: 30px; height: 30px; object-fit: contain; mix-blend-mode: multiply; filter: grayscale(1) contrast(1.5) brightness(1.12); }
+.pt-mini-name { font-size: 17px; font-weight: 900; letter-spacing: -.03em; }
+.pt-mini .pt-switch { margin-left: 18px; }
+.pt-mini .pt-switch a { width: 24px; height: 24px; background: rgba(255,255,255,.55); opacity: .7; }
+.pt-mini .pt-switch a[aria-current="page"] { background: #fff; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .pt-mini { transition: none; } }
+
+/* v2 좁은 화면 */
+@media (max-width: 1100px) {
+  .pt-app.pt-v2 { grid-template-columns: minmax(0, 1fr); grid-template-areas: "bar" "head" "side" "main"; padding: 12px 16px 32px; }
+  .pt-v2 > .pt-sidebar { position: static; max-height: none; margin-bottom: 14px; border-bottom: 0; padding: 0; }
+  .pt-switch { display: none; }
+  .pt-head { min-height: 132px; padding: 18px; }
+  .pt-head h1 { font-size: 34px; }
+  .pt-head-logo { width: 200px; bottom: -60px; }
+  .pt-nums { gap: 18px; }
+  .pt-nums strong { font-size: 30px; }
+  .pt-mini-in { padding: 0 16px; }
+}
+@media (max-width: 600px) {
+  .pt-head { flex-direction: column; align-items: flex-start; }
+  .pt-head-logo { display: none; }
+}
