@@ -1122,7 +1122,9 @@ mark{border-radius:3px}
 }
 /* 좁은 화면 가로 메뉴 줄 — 오른쪽에 더 있으면 끝을 흐리게(잘린 글자가 아니라 옆으로 밀리는 줄로 보이게). 끝까지 밀면 흐림 없음 */
 @media(max-width:1100px){
-  .pt-v2 > .side[data-more="1"]{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
+  .pt-v2 > .side[data-more="r"]{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
+  .pt-v2 > .side[data-more="l"]{-webkit-mask-image:linear-gradient(to right,transparent,#000 40px);mask-image:linear-gradient(to right,transparent,#000 40px)}
+  .pt-v2 > .side[data-more="lr"]{-webkit-mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
 }
 @media(max-width:1100px){
   .pt-v2 > .side{position:static;max-height:none;flex-direction:row;overflow-x:auto;overflow-y:hidden;
@@ -1657,7 +1659,8 @@ function ptKeepActiveInView(bar){
     const br=bar.getBoundingClientRect(), ar=a.getBoundingClientRect();
     if(ar.left<br.left || ar.right>br.right) bar.scrollLeft += ar.left-br.left-(bar.clientWidth-ar.width)/2; };
   // 오른쪽에 더 있는지 표시(CSS 가 끝을 흐리게) — 끝까지 밀면 지움
-  const more=()=>bar.setAttribute('data-more', innerWidth<=1100 && bar.scrollLeft+bar.clientWidth<bar.scrollWidth-2 ? '1' : '0');
+  // 가려진 항목이 있는 쪽 — 'l'(왼쪽) · 'r'(오른쪽) · 'lr' · '0'
+  const more=()=>{ let v='0'; if(innerWidth<=1100){ const l=bar.scrollLeft>2, r=bar.scrollLeft+bar.clientWidth<bar.scrollWidth-2; v=(l?'l':'')+(r?'r':'')||'0'; } bar.setAttribute('data-more',v); };
   new MutationObserver(()=>{ f(); more(); }).observe(bar,{subtree:true,attributes:true,attributeFilter:['aria-current']});
   bar.addEventListener('scroll',more,{passive:true}); addEventListener('resize',more);
   f(); more();
