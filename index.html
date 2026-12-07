@@ -1100,6 +1100,16 @@ mark{border-radius:3px}
 .pt-v2 .side .pt-me .avatar{display:none}
 .pt-v2 .pt-head h1{font-family:var(--font)}
 .pt-v2 .page > h1:not([style]),.pt-v2 .bkhd > h1,.pt-v2 .mttl{font-weight:800}
+/* 색 머리 로고 — 킷은 로고를 아래로 내려 머리 밖으로 잘리게 둠. 머리 높이 안에 세로 가운데, 원 전체가 보이게 (12/7 팀장님) */
+.pt-v2 > .pt-head{align-items:stretch}
+.pt-v2 > .pt-head > div:first-child{align-self:flex-end}
+.pt-v2 .pt-nums-wrap{align-items:flex-end}
+.pt-v2 .pt-head-logo{top:50%;bottom:auto;transform:translateY(-50%);height:calc(100% + 30px);max-height:150px;width:auto;aspect-ratio:1/1;object-fit:contain}
+@media(max-width:1100px){ .pt-v2 .pt-head-logo{height:calc(100% + 24px);max-height:116px} }
+/* 내용이 짧은 화면에서 격자가 남는 높이를 윗줄·색 머리 사이로 나눠 머리가 내려가던 것 — 줄을 위에 붙인다 */
+.pt-app.pt-v2{align-content:start}
+/* 머리 로고와 숫자 사이를 조금 띄움 */
+.pt-v2 .pt-head-logo{right:calc(100% + 18px)}
 @media(max-width:1100px){
   .pt-v2 > .side{position:static;max-height:none;flex-direction:row;overflow-x:auto;overflow-y:hidden;
     padding:0 0 4px;margin-bottom:14px;border-bottom:0}
@@ -1624,6 +1634,16 @@ function mountPantheonTop(onOut){
   s.src='./assets/pantheon/pantheon-top.js?v=2.1';
   s.onload=()=>{ s.remove(); if(window.PantheonTop){ PantheonTop.onLogout=onOut; loadPantheonNums(); } };
   document.body.appendChild(s);
+  ptKeepActiveInView(document.getElementById('side'));
+}
+// 좁은 화면(1100px 이하)에서 왼쪽 메뉴는 가로로 미는 줄 — 지금 화면 항목이 줄 밖이면 줄만 옆으로 밀어 보이게(페이지는 안 움직임)
+function ptKeepActiveInView(bar){
+  if(!bar) return;
+  const f=()=>{ if(innerWidth>1100) return; const a=bar.querySelector('.nav[aria-current="true"]'); if(!a) return;
+    const br=bar.getBoundingClientRect(), ar=a.getBoundingClientRect();
+    if(ar.left<br.left || ar.right>br.right) bar.scrollLeft += ar.left-br.left-(bar.clientWidth-ar.width)/2; };
+  new MutationObserver(f).observe(bar,{subtree:true,attributes:true,attributeFilter:['aria-current']});
+  f();
 }
 // 색 머리 숫자 3개 — 모두 「내」 기준: 오늘 남은 회의(회의실 일정) · 내가 확정할 회의 · 내 이름이 담당인 열린 할 일
 async function loadPantheonNums(){
