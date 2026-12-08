@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,interactive-widget=resizes-content">
 <title>HEIMDALL 회의실</title>
-<meta name="theme-color" content="#080808">
+<meta name="theme-color" content="#E9E7E1">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="./icons/favicon.ico?v=3" sizes="any">
 <link rel="manifest" href="./heimdall.webmanifest?v=2">
@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800;900&display=swap">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -77,7 +77,7 @@ button{font-family:inherit}
 .today,.next .lb,.tflag{font-family:var(--f-disp)}
 .tflag{background:rgba(224,179,65,.14);color:var(--amber);
  border:1px solid rgba(224,179,65,.30);border-radius:999px;
- font-size:clamp(11px,1.25vh,13px);font-weight:700;padding:4px 11px;white-space:nowrap}
+ font-size:clamp(11px,1.25vh,13px);font-weight:600;padding:4px 11px;white-space:nowrap}
 
 /* ── 대기 화면 예약 카드 */
 .next{position:relative;background:var(--s1);border:1px solid var(--line);
@@ -87,10 +87,10 @@ button{font-family:inherit}
  transition:border-color .35s ease, box-shadow .35s ease, background .35s ease}
 .next.on{background:#141414;border-color:var(--blue);animation:halo 3.6s ease-in-out infinite}
 @keyframes halo{
-  0%,100%{box-shadow:0 0 0 0 rgba(242,242,240,.22), 0 12px 34px rgba(0,0,0,.34)}
-  50%    {box-shadow:0 0 0 9px rgba(242,242,240,.035), 0 12px 34px rgba(0,0,0,.34)}}
+  0%,100%{box-shadow:0 0 0 0 rgba(229,96,63,.22), 0 12px 34px rgba(0,0,0,.10)}
+  50%    {box-shadow:0 0 0 9px rgba(229,96,63,.035), 0 12px 34px rgba(0,0,0,.10)}}
 .next .lb{display:inline-flex;align-items:center;gap:8px;
- font-size:clamp(12px,1.45vh,14px);color:var(--blue-s);font-weight:700;letter-spacing:.05em}
+ font-size:clamp(12px,1.45vh,14px);color:var(--blue-s);font-weight:600;letter-spacing:.05em}
 .next .lb i{width:8px;height:8px;border-radius:50%;background:var(--blue);flex:none;
  animation:pulse 2.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
@@ -102,9 +102,9 @@ button{font-family:inherit}
  width:0;transition:width .9s ease}
 .barlb{margin-top:7px;font-size:clamp(11px,1.35vh,13px);color:var(--dim)}
 .tether{position:relative;width:2px;height:clamp(24px,4vh,44px);border-radius:2px;
- background:linear-gradient(rgba(242,242,240,.20),rgba(242,242,240,.045));overflow:hidden;flex:none}
+ background:linear-gradient(rgba(229,96,63,.20),rgba(229,96,63,.045));overflow:hidden;flex:none}
 .tether i{position:absolute;left:-2px;width:6px;height:6px;border-radius:50%;
- background:var(--blue);box-shadow:0 0 10px rgba(242,242,240,.62);
+ background:var(--blue);box-shadow:0 0 10px rgba(229,96,63,.62);
  animation:flow 2.4s cubic-bezier(.4,0,.6,1) infinite}
 @keyframes flow{0%{top:-8px;opacity:0}18%{opacity:1}82%{opacity:1}100%{top:100%;opacity:0}}
 
@@ -118,7 +118,7 @@ button{font-family:inherit}
  font-size:clamp(24px,3.6vh,34px);font-weight:800;letter-spacing:-.5px;
  padding:clamp(20px,3.2vh,32px) clamp(38px,4.4vw,62px);
  display:inline-flex;align-items:center;gap:16px;
- box-shadow:0 10px 30px rgba(0,0,0,.34);transition:transform .12s ease}
+ box-shadow:0 10px 30px rgba(0,0,0,.10);transition:transform .12s ease}
 .big:active{transform:scale(.985)}
 .big>*{position:relative;z-index:1}
 
@@ -137,8 +137,8 @@ button{font-family:inherit}
 @keyframes sheen{0%{transform:translateX(-160%) skewX(-14deg)}
                  62%,100%{transform:translateX(340%) skewX(-14deg)}}
 @keyframes gohalo{
-  0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.34), 0 0 0 0 rgba(242,242,240,.24)}
-  50%    {box-shadow:0 10px 30px rgba(0,0,0,.34), 0 0 0 12px rgba(242,242,240,.045)}}
+  0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.10), 0 0 0 0 rgba(229,96,63,.24)}
+  50%    {box-shadow:0 10px 30px rgba(0,0,0,.10), 0 0 0 12px rgba(229,96,63,.045)}}
 @keyframes godot{0%,100%{opacity:1}50%{opacity:.45}}
 
 .stop{background:var(--red);color:var(--on-acc)}
@@ -163,7 +163,7 @@ button{font-family:inherit}
 /* 2026-11-16 대기 화면의 목소리 등록·문제 신고 — 작아서 안 보인다는 의견으로 크게 (김현우 팀장) */
 .subrow{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 .subbtn{background:var(--s1);border:1.5px solid var(--line2);color:var(--tx);border-radius:999px;
- font-size:clamp(16px,2.3vh,21px);font-weight:700;padding:clamp(12px,1.8vh,16px) clamp(22px,2.4vw,30px);cursor:pointer;
+ font-size:clamp(16px,2.3vh,21px);font-weight:600;padding:clamp(12px,1.8vh,16px) clamp(22px,2.4vw,30px);cursor:pointer;
  display:inline-flex;align-items:center;gap:10px}
 .subbtn small{font-weight:500;color:var(--mut);font-size:.8em}
 .subbtn:active{background:var(--s2)}
@@ -192,7 +192,7 @@ button{font-family:inherit}
  background:var(--s1);border:1px solid var(--line);border-radius:var(--r1);color:var(--tx);
  font-size:clamp(14px,1.75vh,18px);padding:13px 18px;cursor:pointer}
 .pick:active{background:var(--s2)}
-.pick b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pick .tm{color:var(--mut);font-size:clamp(13px,1.6vh,16px);flex:none;min-width:120px;
  font-variant-numeric:tabular-nums}
 .rmtag{margin-left:auto;font-size:clamp(11px,1.35vh,14px);color:var(--blue-s);
@@ -211,12 +211,12 @@ button{font-family:inherit}
 .card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r2);
  padding:clamp(14px,2vh,20px) clamp(16px,1.8vw,22px);min-height:0;
  display:flex;flex-direction:column}
-.card > .h{font-size:clamp(12px,1.45vh,14px);font-weight:700;color:var(--blue-s);
+.card > .h{font-size:clamp(12px,1.45vh,14px);font-weight:600;color:var(--blue-s);
  letter-spacing:.05em;margin-bottom:10px;flex:none}
 .card .body{min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 
 .timer{align-items:center;text-align:center;gap:4px;flex:none}
-.mtitle{font-size:clamp(15px,1.9vh,20px);font-weight:700;color:var(--mut);
+.mtitle{font-size:clamp(15px,1.9vh,20px);font-weight:600;color:var(--mut);
  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .elapsed{font-size:clamp(46px,8.4vh,84px);font-weight:600;line-height:1;font-family:var(--f-disp);
  font-variant-numeric:tabular-nums;letter-spacing:-2px;margin:6px 0 4px}
@@ -226,12 +226,12 @@ button{font-family:inherit}
 
 .agn pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:inherit;
  font-size:clamp(14px,1.85vh,18px);line-height:1.75;color:var(--tx)}
-.cnt{font-size:clamp(14px,1.75vh,17px);font-weight:700;color:var(--blue-s);
+.cnt{font-size:clamp(14px,1.75vh,17px);font-weight:600;color:var(--blue-s);
  margin-bottom:10px;flex:none;min-height:20px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;
  max-height:24vh;overflow:auto;-webkit-overflow-scrolling:touch}
 .cntn{margin-right:4px}
 .selp{display:inline-flex;align-items:center;gap:7px;background:var(--blue);color:var(--on-acc);
- border:0;border-radius:999px;padding:7px 8px 7px 14px;font-weight:700;cursor:pointer;
+ border:0;border-radius:999px;padding:7px 8px 7px 14px;font-weight:600;cursor:pointer;
  font-size:clamp(15px,1.8vh,17px)}   /* 2026-10-26 글씨가 작다는 의견 — 14→15px (보일 정도로만) */
 .selp .w{font-size:.8em;font-weight:600;color:var(--on-acc2)}
 .selp .x{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
@@ -244,7 +244,7 @@ button{font-family:inherit}
 .grid{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
 .vpick{align-self:center;margin:0 auto}.vpick .pk{margin:0 auto}.vpick .grid{justify-content:center}
 .nm{background:var(--s2);border:2px solid var(--line);color:var(--tx);border-radius:var(--r1);
- font-size:clamp(15px,2vh,20px);font-weight:700;padding:12px 18px;cursor:pointer;
+ font-size:clamp(15px,2vh,20px);font-weight:600;padding:12px 18px;cursor:pointer;
  min-width:104px;transition:background .15s ease,border-color .15s ease,color .15s ease}
 .nm.on{background:var(--blue);border-color:var(--blue);color:var(--on-acc)}
 .nm .co{display:block;font-size:clamp(10px,1.15vh,12px);font-weight:500;opacity:.62;margin-top:3px}
@@ -252,13 +252,13 @@ button{font-family:inherit}
 .pk{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1}
 .pkco,.pkdp{display:flex;flex-wrap:wrap;gap:8px;flex:none}
 .pkc,.pkd{background:transparent;border:1px solid var(--line2);color:var(--mut);cursor:pointer;
- border-radius:999px;font-weight:700;display:inline-flex;align-items:center;gap:8px;
+ border-radius:999px;font-weight:600;display:inline-flex;align-items:center;gap:8px;
  transition:background .15s ease,border-color .15s ease,color .15s ease}
 .pkc{font-size:clamp(14px,1.8vh,18px);padding:9px 18px}
 .pkd{font-size:clamp(14px,1.75vh,17px);padding:8px 16px;background:var(--s2);border-color:var(--line);color:var(--tx)}
 .pkc.on,.pkd.on{background:var(--blue);border-color:var(--blue);color:var(--on-acc)}
 .pkd.has:not(.on){border-color:var(--blue)}
-.pkn{font-size:.78em;font-weight:700;opacity:.75;font-variant-numeric:tabular-nums}
+.pkn{font-size:.78em;font-weight:600;opacity:.75;font-variant-numeric:tabular-nums}
 .pkms{min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;flex:1;
  border-top:1px solid var(--line);padding-top:10px}
 .nm.all{border-style:dashed}
@@ -279,7 +279,7 @@ button{font-family:inherit}
 .sheetcard .h{font-size:clamp(18px,2.6vh,23px);font-weight:800;margin-bottom:18px}
 .rmopt{display:block;width:100%;margin-bottom:9px;background:var(--s2);
  border:1px solid var(--line);color:var(--tx);border-radius:var(--r1);
- font-size:clamp(16px,2.2vh,21px);font-weight:700;padding:16px 20px;cursor:pointer}
+ font-size:clamp(16px,2.2vh,21px);font-weight:600;padding:16px 20px;cursor:pointer}
 .rmopt:active{background:#242424}
 .rmopt.on{border-color:var(--blue);color:var(--blue-s);background:#141414}
 
@@ -297,7 +297,7 @@ button{font-family:inherit}
  color:var(--tx);border-radius:var(--r1);font-family:inherit;
  font-size:clamp(16px,2vh,19px);padding:15px 17px;margin-bottom:11px}
 .setup .btn{width:100%;background:var(--blue);border:0;color:var(--on-acc);border-radius:var(--r1);
- font-family:inherit;font-size:clamp(17px,2.2vh,20px);font-weight:700;padding:17px;cursor:pointer}
+ font-family:inherit;font-size:clamp(17px,2.2vh,20px);font-weight:600;padding:17px;cursor:pointer}
 .err{color:var(--red);font-size:clamp(13px,1.6vh,15px);min-height:22px;margin-top:8px}
 .chk{display:flex;align-items:center;gap:11px;font-size:clamp(14px,1.7vh,16px);color:var(--tx);
  background:var(--s2);border:1px solid var(--line2);border-radius:var(--r1);
@@ -365,7 +365,7 @@ button{font-family:inherit}
    ───────────────────────────────────────────────────────────── */
 .room{font-size:clamp(26px,4.25vh,34px)}
 .today{font-size:clamp(17px,2.5vh,20px)}
-.clock .hm{font-size:clamp(40px,7vh,56px);font-weight:700}
+.clock .hm{font-size:clamp(40px,7vh,56px);font-weight:600}
 .clock .sec{font-size:clamp(16px,2.5vh,20px)}
 .big{font-size:clamp(26px,4.25vh,34px);padding:clamp(20px,3.6vh,30px) clamp(48px,5.6vw,72px);gap:18px}
 .big .dot{width:22px;height:22px}
@@ -396,9 +396,9 @@ button{font-family:inherit}
 .recA{display:grid;grid-template-columns:clamp(280px,30vw,400px) minmax(0,1fr);gap:clamp(20px,3vw,40px);
  min-height:0;height:100%}
 .recL{display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:0;padding-bottom:48px}
-.recdot{display:flex;align-items:center;gap:12px;font-size:clamp(18px,2.75vh,22px);font-weight:700;color:var(--red)}
+.recdot{display:flex;align-items:center;gap:12px;font-size:clamp(18px,2.75vh,22px);font-weight:600;color:var(--red)}
 .recdot i{width:16px;height:16px;border-radius:50%;background:var(--red);animation:bl 1.6s infinite}
-.recA .elapsed{font-size:clamp(64px,14vh,112px);font-weight:700;letter-spacing:-3px;margin:0}
+.recA .elapsed{font-size:clamp(64px,14vh,112px);font-weight:600;letter-spacing:-3px;margin:0}
 .recA .mtitle{font-size:clamp(20px,3.25vh,26px);color:var(--tx);white-space:normal;line-height:1.3;
  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .recA .lv{justify-content:flex-start}
@@ -419,7 +419,7 @@ button{font-family:inherit}
  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ownb{display:inline-block;margin-right:6px;padding:0 8px;border-radius:999px;background:#c8102e;color:#fff;font-weight:800}
 .pcx{flex:none;background:transparent;border:1px solid var(--line2);color:var(--mut);border-radius:999px;
- font-size:clamp(15px,2vh,17px);font-weight:700;min-height:48px;padding:0 16px;cursor:pointer}
+ font-size:clamp(15px,2vh,17px);font-weight:600;min-height:48px;padding:0 16px;cursor:pointer}
 .pcx:active{background:var(--s2)}
 .pempty{grid-column:1/-1;border:2px dashed var(--line2);border-radius:18px;padding:26px;text-align:center;
  font-size:clamp(18px,2.75vh,22px);color:var(--mut)}
@@ -453,6 +453,18 @@ button{font-family:inherit}
 .who{width:min(100%,1120px)}
 .who .pkwrap .pk{width:100%;max-height:none}
 .who .pkwrap{height:44vh;width:min(100%,1120px);text-align:left}
+
+/* ═══ 2026-12-07 판테온 킷 v2.1 — 글꼴·색만 (태블릿: 시스템 바꾸기 아이콘·로그아웃 메뉴는 넣지 않음 — 아무나 누를 수 있어서)
+   녹음·업로드·고정 로그인(hd-room-auth)·동의 흐름 코드는 그대로. 색 값만 킷(밝은 바탕·검정 행동색)으로, 큰 시작 단추만 헤임달 색 */
+:root{--bg:#E9E7E1;--s1:#FBFAF7;--s2:#FFFFFF;--line:#E6E3DC;--line2:#D6D2C9;--tx:#151513;--mut:#5D5B55;--dim:#66635C;
+  --f-body:"Gothic A1","Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;--f-disp:"Gothic A1","Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  --blue:#151513;--blue-s:#151513;--red:#C2412D;--green:#1b6e66;--amber:#b07a2c;--on-acc:#FFFFFF;--on-acc2:#D6D2C9}
+body{font-weight:500}
+.next.on,.rmopt.on{background:#FFFFFF}
+.go{background:#E5603F;background-image:none;color:#151513}
+.sheet{background:rgba(21,21,19,.42)}
+.cgst.ok{color:#FFFFFF}
+.lgh{filter:none;opacity:1}
 </style>
 </head>
 <body>
