@@ -857,10 +857,12 @@ function drawBar(ev){
 // ─────────────────────────── 회의 시작 전 동의 확인 (2026-11-16 · 홍석진 대표 11/15 「전원 동의제」)
 // 직원·손님 구분 없이 한 명이라도 동의하지 않으면 그 회의는 녹음하지 않습니다.
 // 법무 검토 전이라 꺼 둔 채로 올립니다. 주소 끝에 ?consent=1 을 붙여 한 번 열면 이 태블릿에서 켜지고, ?consent=0 이면 꺼집니다.
+// 2026-12-09 코드 점검 W7 — 시험 화면에서 끄면 운영 화면(room.html)의 동의 확인까지 꺼지던 문제. 시험 화면은 따로 저장합니다.
+const CGATE_KEY = IS_TEST ? 'hd_cgate-test' : 'hd_cgate';
 (()=>{ const m=location.search.match(/[?&]consent=([01])/); if(!m) return;
-  try{ localStorage.setItem('hd_cgate', m[1]); }catch(e){} })();
+  try{ localStorage.setItem(CGATE_KEY, m[1]); }catch(e){} })();
 // 2026-11-16 운영 반영 — 기본으로 켭니다. 이 태블릿에서 끄려면 주소 끝에 ?consent=0 을 붙여 한 번 엽니다
-const CGATE = (()=>{ try{ return localStorage.getItem('hd_cgate')!=='0'; }catch(e){ return true; } })();
+const CGATE = (()=>{ try{ return localStorage.getItem(CGATE_KEY)!=='0'; }catch(e){ return true; } })();
 const CG={};
 // 선 아이콘 (이모지 대신 · 글자 색을 그대로 따릅니다)
 const ICO={
@@ -968,7 +970,8 @@ async function cgOnPick(id){
   cgAsk(m.name, async r=>{
     const s=await cgSave(id, r); if(!s) return;
     if(s==='ok') return;
-    if(!confirm(m.name+' 님이 녹음에 동의하지 않았습니다.\n\n녹음을 멈추고, 지금까지 녹음한 내용은 저장하지 않고 지웁니다.')) return;
+    // 2026-12-09 코드 점검 W6 — 예전에는 확인 창에서 「취소」를 누르면 비동의인데도 녹음이 계속됐습니다. 이제 알림만 띄우고 멈춥니다.
+    alert(m.name+' 님이 녹음에 동의하지 않았습니다.\n\n녹음을 멈추고, 지금까지 녹음한 내용은 저장하지 않고 지웁니다.');
     const byId=new Map(MEMBERS.map(x=>[x.id,x]));
     REC.norecA=[...REC.who].map(x=>({id:x, name:(byId.get(x)||{}).name||'참석자', st:x===id?'no':'ok', via:'태블릿', at:cgHm()}));
     REC.discard=true; stopRec(true);
