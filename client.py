@@ -10,7 +10,7 @@ import hashlib, json, os, re, shutil, subprocess, sys, threading, time, datetime
 import urllib.error, urllib.parse, urllib.request, webbrowser
 
 # 이 숫자를 올리면 이미 깔린 녹음기들이 「업데이트 있음」 을 표시합니다
-VERSION = "3.1"
+VERSION = "3.2"
 
 HOME = os.path.dirname(os.path.abspath(__file__))
 CONF_DIR = os.path.join(os.path.expanduser("~"), ".heimdall")
@@ -78,6 +78,7 @@ class Auth:
         d = api("token?grant_type=password", "POST",
                 {"email": email, "password": password}, base="auth/v1")
         self.access, self.refresh = d["access_token"], d["refresh_token"]
+        self.access_at = time.time()
         self.email = email
         self.uid = (d.get("user") or {}).get("id", "")
         self.save()
@@ -89,6 +90,7 @@ class Auth:
             d = api("token?grant_type=refresh_token", "POST",
                     {"refresh_token": self.refresh}, base="auth/v1")
             self.access, self.refresh = d["access_token"], d["refresh_token"]
+            self.access_at = time.time()
             self.uid = (d.get("user") or {}).get("id", "") or self.uid
             self.save()
             return True
@@ -97,6 +99,9 @@ class Auth:
             return False
 
     def token(self):
+        # 2026-12-09 코드 점검 W3 — 받은 지 50분이 넘으면 미리 새로 받습니다(토큰은 1시간이면 끝나 업로드가 계속 실패했음)
+        if self.access and time.time() - getattr(self, "access_at", 0) > 3000:
+            self.access = None
         if not self.access and not self.renew():
             return None
         return self.access
@@ -925,6 +930,16 @@ class Client(rumps.App):
         self.title = f" ● {s//60}:{s%60:02d}" if s < 3600 else f" ● {s//3600}:{s%3600//60:02d}:{s%60:02d}"
 
     def upload_one(self, meta):
+        # 2026-12-09 코드 점검 W3 — 토큰이 끝나 서버가 거절하면(400·401·403) 새로 받아 한 번 더 올립니다
+        try:
+            return self._upload_one(meta)
+        except urllib.error.HTTPError as e:
+            if e.code not in (400, 401, 403):
+                raise
+            self.auth.access = None
+            return self._upload_one(meta)
+
+    def _upload_one(self, meta):
         """녹음 하나를 서버로 올립니다. 성공하면 파일과 기록을 지웁니다."""
         path = meta["audio"]
         title = meta.get("title") or "회의"

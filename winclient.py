@@ -7,7 +7,7 @@
 import ctypes, hashlib, json, os, re, shutil, subprocess, sys, threading, time
 import urllib.error, urllib.request, webbrowser
 
-VERSION = "1.1"
+VERSION = "1.2"
 
 HOME = os.path.dirname(os.path.abspath(__file__))
 CONF_DIR = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")),
@@ -97,6 +97,7 @@ class Auth:
         d = api("token?grant_type=password", "POST",
                 {"email": email, "password": pw}, base="auth/v1")
         self.access, self.refresh = d["access_token"], d["refresh_token"]
+        self.access_at = time.time()
         self.email = email
         self.uid = (d.get("user") or {}).get("id", "")
         self.save()
@@ -108,6 +109,7 @@ class Auth:
             d = api("token?grant_type=refresh_token", "POST",
                     {"refresh_token": self.refresh}, base="auth/v1")
             self.access, self.refresh = d["access_token"], d["refresh_token"]
+            self.access_at = time.time()
             self.uid = (d.get("user") or {}).get("id", "") or self.uid
             self.save()
             return True
@@ -116,6 +118,9 @@ class Auth:
             return False
 
     def token(self):
+        # 2026-12-09 코드 점검 W3 — 받은 지 50분이 넘으면 미리 새로 받습니다(토큰은 1시간이면 끝나 업로드가 계속 실패했음)
+        if self.access and time.time() - getattr(self, "access_at", 0) > 3000:
+            self.access = None
         if not self.access and not self.renew():
             return None
         return self.access
@@ -437,6 +442,16 @@ class App:
         threading.Thread(target=self._upload_all, daemon=True).start()
 
     def upload_one(self, m):
+        # 2026-12-09 코드 점검 W3 — 토큰이 끝나 서버가 거절하면(400·401·403) 새로 받아 한 번 더 올립니다
+        try:
+            return self._upload_one(m)
+        except urllib.error.HTTPError as e:
+            if e.code not in (400, 401, 403):
+                raise
+            self.auth.access = None
+            return self._upload_one(m)
+
+    def _upload_one(self, m):
         token = self.auth.token()
         if not token:
             raise RuntimeError("로그인이 필요합니다")

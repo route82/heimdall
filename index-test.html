@@ -4082,14 +4082,21 @@ async function saveMeeting(){
     const names=[...new Set(MATT.value().map(x=>x.trim()).filter(Boolean))];
     const before=[...cur.att].sort().join('|'), after=[...names].sort().join('|');
     if(before!==after){
-      await SB.from('hd_attendee').delete().eq('meeting_id',id);
+      // 2026-12-09 코드 점검 W5 — 예전에는 먼저 모두 지우고 넣었는데, 넣기가 실패하면 참석자가 통째로 사라져
+      //   열람 권한·알림이 끊겼습니다. 이제 새 명단을 먼저 넣고(있으면 갱신), 빠진 사람만 지우며, 실패하면 멈춥니다.
       if(names.length){
         // 헤임달 구성원이면 계정까지 연결해 둡니다 (열람 권한과 슬랙 알림에 씁니다)
         await loadMembers();
-        await SB.from('hd_attendee').insert(names.map(n=>{
+        const up=await SB.from('hd_attendee').upsert(names.map(n=>{
           const hit=findMember(n);
           return {meeting_id:id, name:n, member_id:hit?hit.id:null};
-        }));
+        }), {onConflict:'meeting_id,name'});
+        if(up.error){ toast('참석자를 저장하지 못했습니다: '+esc(up.error.message), 6000); btn.disabled=false; btn.textContent='저장'; return; }
+      }
+      const gone=[...cur.att].filter(n=>!names.includes(n));
+      if(gone.length){
+        const del=await SB.from('hd_attendee').delete().eq('meeting_id',id).in('name',gone);
+        if(del.error){ toast('빠진 참석자를 지우지 못했습니다: '+esc(del.error.message), 6000); btn.disabled=false; btn.textContent='저장'; return; }
       }
       msg.push('참석자 수정');
     }
@@ -6775,7 +6782,8 @@ async function drawMindmap(m){
       MM_LOADED=true;
     }
     const {Transformer}=window.markmap, {Markmap}=window.markmap;
-    const {root}=new Transformer().transform(md);
+    // 2026-12-09 코드 점검 W4 — 마인드맵 글에 HTML 이 섞여 있으면 그대로 그려져 스크립트가 돌 수 있었습니다. < > 를 글자로 바꿔 넣습니다.
+    const {root}=new Transformer().transform(String(md||'').replace(/</g,'&lt;').replace(/>/g,'&gt;'));
     svg.innerHTML='';
     Markmap.create(svg,{autoFit:true, initialExpandLevel:3, duration:300}, root);
     MM_DRAWN=m.id;
