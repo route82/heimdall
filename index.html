@@ -636,7 +636,7 @@ html[data-theme=light] .pdot.c-teal{background:#0E8A8A}
    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
    background:var(--s1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
    border-top:1px solid var(--line);box-shadow:0 -8px 22px var(--shadow);
-   display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+   display:grid;grid-template-columns:repeat(2,1fr);gap:8px;   /* 12/9 더보기 없애며 3칸→2칸(긴 단추 이름 잘림 방지) */
    max-height:40vh;overflow-y:auto}
   .bar .btn{width:100%;height:44px;padding:0 8px;border-radius:0;
    font-size:13.5px;font-weight:500;letter-spacing:-.2px;
@@ -646,6 +646,12 @@ html[data-theme=light] .pdot.c-teal{background:#0E8A8A}
   .bar .btn:active{background:var(--s3)}
   .bar .btn.p{grid-column:1 / -1;background:var(--ac);border-color:var(--ac);color:var(--acon)}
   .bar .btn.g{background:var(--ok);border-color:var(--ok);color:var(--acon)}
+  .bar #gsumslot:empty{display:none}   /* 빈 자리가 칸을 차지해 단추가 한 줄에 하나씩 놓이던 것 */
+  /* 12/9 폰에서는 단추가 7개라 고정 띠가 회의록 끝을 덮음 → 고정하지 않고 본문 맨 아래에 둠 */
+  #p-meeting .bar{position:static;max-height:none;overflow:visible;margin:18px 0 0;box-shadow:none}
+  /* 넓은 표 때문에 회의록 칸에 생기던 가로 스크롤 막대(▸) 숨김 — 손가락으로 밀면 그대로 넘어감 */
+  #smview{scrollbar-width:none} #smview::-webkit-scrollbar{display:none}
+  .bar .btn{padding:0 4px}
   h1{font-size:20px} .sub{font-size:12.5px;margin-bottom:16px}
   .card{padding:14px 16px;border-radius:0}
   .ct{font-size:15.5px} .cm{font-size:12px;gap:8px}
@@ -3315,7 +3321,8 @@ function drawMeeting(){
   ${edits.length?`<div class="hist"><b>편집 이력</b>${edits.map(e=>
      `<div>${kst(e.at)} · ${esc(e.editor)} · ${e.kind}</div>`).join('')}</div>`:''}
   <div class="bar">
-    <div class="barmore" id="barmore" style="display:none">
+    <!-- 2026-12-09 홍석진 대표님 지시 — 「더보기」 없이 모든 단추를 바로 보이게 (display:contents 로 막대에 그대로 펼침) -->
+    <div id="barall" style="display:contents">
       ${isAdm ? (m.status==='archived'
          ? '<button class="btn" id="arch">보관 해제</button>'
          : '<button class="btn" id="arch">보관</button>') : ''}
@@ -3326,7 +3333,6 @@ function drawMeeting(){
         ? '<button class="btn" id="remake">회의록 다시 만들기</button>' : ''}
       <button class="btn" id="expdoc">워드로 내보내기</button>
     </div>
-    <button class="btn" id="barmoreb" title="보관 · 내보내기">⋯ 더보기</button>
     ${((m.visibility==='private'&&m.owner_id===me.id)
        ||(m.visibility!=='private'&&isAdm))
       ?'<button class="btn" id="mdel" style="color:var(--err)" title="이 회의록과 녹음 원본을 지웁니다">삭제</button>':''}
@@ -3336,6 +3342,8 @@ function drawMeeting(){
       ?`<button class="btn ${okd?'':'g'}" id="mok">${okd?'확정 해제':(m.confirm_rule?'회의 확정':'확정')}</button>`:''}
     ${(YGG_ON && okd && m.ygg_state==='held' && (m.ygg_items||[]).length && cfCan(m))
       ?`<button class="btn" id="ygre" title="확정할 때 선택해 둔 항목입니다">이그드라실로 보내기 (보관 ${m.ygg_items.length}건)</button>`:''}
+    ${(YGG_ON && okd && ['ready','queued','working','failed'].includes(m.ygg_state||'') && cfCan(m))
+      ?`<button class="btn" id="ygrev" title="확정할 때 자동으로 추출해 둔 거래처·연락처·관계·후속 일정을 보고 보냅니다">이그드라실로 보내기${m.ygg_state==='ready'&&(m.ygg_items||[]).length?` (${m.ygg_items.length}건)`:''}</button>`:''}
     <span id="gsumslot"></span>
     ${attOwnCan(m)?'<button class="btn" id="attown" title="회의 담당자는 참석자 명단을 고칠 수 있습니다">참석자 고치기</button>':''}
     ${sendToCan(m)?'<button class="btn" id="sendto" title="참석하지 않은 분께 요약을 슬랙으로 보내고, 그 회의를 읽기 전용으로 열어 드립니다">참석자 외 보내기</button>':''}
@@ -3640,18 +3648,20 @@ function drawMeeting(){
     }catch(e){} })();
   const ygre=$('#ygre');
   if(ygre) ygre.onclick=async()=>{ ygre.disabled=true; ygre.textContent='보내는 중…'; await yggSend(m, m.ygg_items); openMeeting(m.id); };
+  // 2026-12-09 확정 뒤 자동 추출해 둔 항목을 보고 보내는 화면(예전 확정 화면과 같은 화면, 확정 대신 보내기만)
+  const ygrev=$('#ygrev');
+  if(ygrev) ygrev.onclick=()=>yggConfirmOpen(m, 0, async pick=>{ if(pick){ await yggSend(m, pick); toast('이그드라실로 보냈습니다'); } openMeeting(m.id); }, true);
   const okb=$('#mok');
   if(okb) okb.onclick=async()=>{
     const undo = m.status==='confirmed' || m.status==='reported';
     // 2026-11-15 회의 확정 의무 — 담당자가 내용을 확인했다는 표시입니다
     const mineCf = m.confirm_rule && (!m.confirm_owner_id || m.confirm_owner_id===me.id);
     const open=(cur.acts||[]).filter(a=>a.state==='open').length;
-    if(!undo && m.confirm_rule){
-      if(!mineCf && !confirm(`이 회의의 담당자는 ${m.confirm_owner_name||'다른 분'}입니다.\n담당자 대신 확정할까요?`)) return;
-      // 2026-11-16 확정 화면 — 이그드라실로 보낼 내용을 하나씩 보고 빼거나 고친 뒤 확정합니다 (시험용 화면에서만)
-      if(YGG_ON) return yggConfirmOpen(m, open, run);
-      if(mineCf && !confirm('회의록을 확정합니다.\n\n요약과 할 일'+(open?` ${open}건`:'')+'을 확인하셨나요?\n확정하시면 참석자에게 초안이 아니라 확정본으로 보입니다.')) return;
-    }
+    // 2026-12-09 홍석진 대표님 지시 — 확정은 단추 한 번으로 끝냅니다. 「확인하셨나요?」 창·이그드라실 확정 화면·슬랙 다시 보내기 창을 없앴습니다.
+    //   남긴 창은 하나: 담당자가 아닌 분이 대신 확정할 때(다른 사람 회의를 잘못 누르는 일을 막음).
+    //   이그드라실로 보낼 내용은 확정하면 뒤에서 자동으로 추출해 두고, 회의 화면의 「이그드라실로 보내기」에서 원할 때 보냅니다.
+    if(!undo && m.confirm_rule && !mineCf
+       && !confirm(`이 회의의 담당자는 ${m.confirm_owner_name||'다른 분'}입니다.\n담당자 대신 확정할까요?`)) return;
     run();
     async function run(pick){
     okb.disabled=true;
@@ -3664,13 +3674,11 @@ function drawMeeting(){
     okb.disabled=false;
     if(error) return toast('실패: '+esc(error.message), 6000);
     if(undo){ toast('확정을 해제했습니다'); return openMeeting(m.id); }
-    await yggSend(m, pick);
-    if(SLACK_COS.includes(m.company||'')
-       && confirm('확정했습니다.\n\n고치신 내용이 있으면 참석자와 팀장에게'
-                 +' 슬랙으로 다시 보낼 수 있습니다.\n지금 보낼까요?')){
-      await slackShare(m);
-    } else if(!pick) toast('확정했습니다');
-    openMeeting(m.id);
+    // 이그드라실로 보낼 후보를 뒤에서 미리 추출해 둡니다(이미 보냈거나 보관한 회의는 그대로).
+    if(YGG_ON && !['sent','held','queued','working','ready'].includes(m.ygg_state||''))
+      SB.from('hd_meeting').update({ygg_state:'queued', ygg_at:new Date().toISOString()}).eq('id',m.id).then(()=>{});
+    toast('확정했습니다');
+    go('list');   // 확정하면 바로 목록으로
     }
   };
 
@@ -3733,16 +3741,20 @@ function yggPayload(m, items){
     })};
 }
 // 확정 화면을 엽니다. done(고른 항목 목록 또는 null=보내지 않음) 을 부르면 확정을 이어 갑니다. 닫으면 확정하지 않습니다.
-async function yggConfirmOpen(m, openActs, done){
-  const head=`<h1 style="font-size:16px;margin:0 0 4px">회의 확정</h1>
+async function yggConfirmOpen(m, openActs, done, sendOnly){
+  // sendOnly: 2026-12-09 부터 확정은 따로 끝나고, 이 화면은 「이그드라실로 보내기」 에서만 엽니다.
+  const head=sendOnly
+    ? `<h1 style="font-size:16px;margin:0 0 4px">이그드라실로 보내기</h1>
+    <div class="sub" style="margin:0 0 12px;font-size:12.5px">「${esc(m.title||'회의')}」 에서 추출한 내용입니다. 맞지 않는 항목은 빼고 보내세요.</div>`
+    : `<h1 style="font-size:16px;margin:0 0 4px">회의 확정</h1>
     <div class="sub" style="margin:0 0 12px;font-size:12.5px">「${esc(m.title||'회의')}」 · 요약과 할 일${openActs?` ${openActs}건`:''}을 확인하셨나요?
       확정하시면 참석자에게 초안이 아니라 확정본으로 보입니다.</div>
     <div class="shsec">이그드라실로 보낼 내용</div>`;
   const foot=(sendable)=>`<div class="row" style="justify-content:flex-end;margin-top:14px;flex-wrap:wrap">
       <button class="btn" id="yg-x">닫기</button>
-      <button class="btn" id="yg-skip">보내지 않고 확정</button>
-      ${sendable?'<button class="btn p" id="yg-go">확정하고 보내기</button>':''}</div>`;
-  const wire=()=>{ $('#yg-x').onclick=bookClose; $('#yg-skip').onclick=()=>{ bookClose(); done(null); }; };
+      ${sendOnly?'':'<button class="btn" id="yg-skip">보내지 않고 확정</button>'}
+      ${sendable?`<button class="btn p" id="yg-go">${sendOnly?'보내기':'확정하고 보내기'}</button>`:''}</div>`;
+  const wire=()=>{ $('#yg-x').onclick=bookClose; const sk=$('#yg-skip'); if(sk) sk.onclick=()=>{ bookClose(); done(null); }; };
   const wide=()=>{ const b=$('#bkbox'); if(b&&b.firstElementChild) b.firstElementChild.style.width='min(96vw,620px)'; };
   const load=async()=>{ const {data}=await SB.from('hd_meeting').select('ygg_state,ygg_items,ygg_err').eq('id',m.id).maybeSingle(); return data||{}; };
   const waitDraw=()=>{ bookBox(head+`<div class="sub" style="margin:8px 0 0">회의록에서 거래처·연락처·관계·후속 일정을 추출하는 중입니다…
