@@ -1,7 +1,7 @@
 {
- "version": "3.1",
+ "version": "3.2",
  "url": "https://route82.github.io/heimdall/client.py",
- "sha256": "1883f23ff2da0bbf7cbec71dc4996264f93c63ffdf47c30a493238bb4163607f",
+ "sha256": "537049a0daeecfcae92e540d75f19f36e4c5aaaafe3daba61df4a2977834c046",
  "files": [
   {
    "name": "menubarTemplate.png",
