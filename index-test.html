@@ -3154,7 +3154,7 @@ async function meetDraw(id){
 // 2026-11-16 이그드라실 「확인 대기」 화면이 없어져 그쪽 링크는 뺐습니다.
 const YGG_URL='https://thealmightycorp.github.io/pantheon/';
 async function drawYgg(m){
-  const box=$('#ygg'); if(!box || !m) return;
+  const box=$('#ygg'); if(!box || !m || !YGG_ON) return;
   try{
     const ev=await SB.from('pt_rel_event').select('entity_id').eq('source_system','heimdall').eq('source_ref',m.id);
     const ids=[...new Set((ev.data||[]).map(x=>x.entity_id).filter(Boolean))];
@@ -3707,7 +3707,12 @@ function drawMeeting(){
 // 담당자가 [회의 확정]을 누르면, 회의에서 언급된 거래처 연결 · 새 연락처 · 관계 기록 · 후속 일정을
 // 하나씩 보고 빼거나 고친 뒤 확정합니다. 헤임달은 관계를 판단하지 않고 근거만 보냅니다 (이그드라실 PRD 6.2).
 // 2026-11-16 시험용 화면과 실제 호출로 확인을 마쳐 운영 화면에도 켰습니다 (김현우 팀장 결정). 끄려면 false.
-const YGG_ON = true;
+let YGG_ON = true;
+// 2026-12-09 홍석진 대표님 지시 — 슈퍼홀릭·라피스 계정은 헤임달만 씁니다(이그드라실 연결 숨김).
+//   서버에서도 hd_heimdall_only() 로 막습니다(supabase/2026-12-09_heimdall_only.sql). 화면은 그 판정과 같은 규칙을 씁니다.
+let HD_ONLY = false;
+const isHdOnly = d => !!d && !['admin','dev'].includes(d.role||'')
+  && ((d.company||'').trim()==='슈퍼홀릭' || /@(superholics\.co\.kr|lapizintl\.com)$/i.test(d.email||''));
 const YGG_VERB = {collaborates:'협업·콜라보', licenses:'라이선스', launches:'출시', exhibits:'전시·팝업', sells:'판매·입점',
   produces:'제작', distributes:'유통', invests:'투자', represents:'에이전트·대리', owns:'권리 보유', endorses:'광고모델·앰배서더',
   based_on:'원작·파생', shareholder_of:'주주', held_at:'행사 장소', worked_with_us:'우리와 거래', participant_in:'프로젝트 참여'};
@@ -3821,6 +3826,7 @@ async function yggConfirmOpen(m, openActs, done){
 // 확정이 끝난 뒤 고른 항목을 이그드라실로 보냅니다. 받는 함수가 아직 없으면 고른 내용을 보관해 둡니다.
 async function yggSend(m, pick){
   if(!pick) return;
+  if(!YGG_ON) pick=[];
   if(!pick.length){ await SB.from('hd_meeting').update({ygg_state:'sent', ygg_items:[], ygg_result:{ok:true, items:[]}}).eq('id',m.id); return; }
   let r=null;
   try{ r=await SB.rpc('pt_evidence_ingest',{p:yggPayload(m,pick)}); }catch(e){ r={error:{message:String(e&&e.message||e)}}; }
@@ -6496,6 +6502,7 @@ async function renderGuide(){
 }
 async function manAsk(){
   const q=($('#man-q')?.value||'').trim(); if(!q || MAN.busy) return;
+  if(HD_ONLY) return toast('이 계정에서는 매뉴얼 물어보기를 쓸 수 없습니다', 5000);
   const head=`<p class="sub" style="margin:0 0 6px">질문: ${esc(q)}</p>`;
   const put=h=>{ const o=$('#man-ans'); if(o){ o.style.display=''; o.innerHTML=h; } };
   const step=pc=>`${head}<div class="manprog"><i style="width:${pc}%"></i></div><div class="sub" style="margin:6px 0 0">${pc}% · ${pc<30?'질문을 전달했습니다':'매뉴얼에서 답을 찾고 있습니다'}<span class="mandots"><i>.</i><i>.</i><i>.</i></span></div>`;
@@ -6980,6 +6987,7 @@ async function boot(){
   //   주소만 치면 회의록이 그대로 열립니다. 그래서 여기서 막습니다.
   if(isRoomAccount(data)) return roomAcctPage(data);
   me=data;
+  HD_ONLY = isHdOnly(data); if(HD_ONLY) YGG_ON = false;
   { const am=(session.user&&session.user.app_metadata)||{}; GUEST = am.guest===true ? {until: am.guest_until||''} : null; }
   // 계정에 저장된 밝기가 있으면 그것이 이깁니다 (다른 컴퓨터에서도 같게 보입니다)
   if(data.theme) applyTheme(data.theme);
