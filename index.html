@@ -7098,7 +7098,7 @@ function obVoice(o){
       ${o.saved?'<button class="btn" id="obvout">로그아웃</button>':''}</div>
     <div class="sub" style="margin:16px 0 0;font-size:12.5px;line-height:1.7">${o.saved
       ?'등록을 원하지 않으시면 개인정보 문의 창구(김현우 · 슬랙 DM)에 ③ 동의 철회를 요청해 주세요. 철회해도 불이익은 없고, 내가 참석한 회의는 발언자를 구분하지 않고 회의록을 만듭니다.'
-      :'목소리 등록을 원하지 않으시면 [③ 다시 선택하기]에서 「동의하지 않습니다」를 고르셔도 됩니다. 불이익은 없습니다.'}</div>
+      :'목소리 등록을 원하지 않으시면 [③ 다시 선택하기]에서 ③의 체크를 풀어 주셔도 됩니다. 불이익은 없습니다.'}</div>
   </div>`;
   VS.onDone=async()=>{
     if(o.saved) return o.next();
@@ -7113,11 +7113,13 @@ function obVoice(o){
   $('#obvgo').onclick=()=>{ if(!OB_PREVIEW) return voiceSelf();
     toast('미리보기라 목소리를 등록하지 않고 다음 단계로 넘어갑니다', 4000);
     consentDone({...o.st, version:CONSENT_VER, updated_at:new Date().toISOString()}, o.next); };
-  const bk=$('#obvback'); if(bk) bk.onclick=()=>{ VS.onDone=null; consentPage(o.next); };
+  const bk=$('#obvback'); if(bk) bk.onclick=()=>{ VS.onDone=null; consentPage(o.next, o.st); };
   const out=$('#obvout'); if(out) out.onclick=async()=>{ localStorage.setItem('hd_auto','0'); await SB.auth.signOut({scope:'local'}); location.reload(); };
 }
 let CONSENT_PREV='';                      // 이 사람이 전에 답한 안내문 판 (처음이면 빈칸)
-function consentPage(next){
+// 2026-12-09 코드 점검 W1 — 예전 답(또는 「다시 선택하기」로 돌아올 때 고르던 값)을 미리 체크해 둡니다.
+//   비워 둔 채 확인만 누르면 예전 동의가 모두 「동의 안 함」으로 덮이던 문제(배수빈 12/9 10:51 n,n,n,n)
+function consentPage(next, prev){
   const st={};
   $('#app').innerHTML=`<div style="max-width:680px;margin:0 auto;padding:28px 16px 60px">
     ${obSteps(1)}
@@ -7159,8 +7161,15 @@ function consentPage(next){
     $('#csleft').textContent=`${CS_ITEMS.length}개 중 ${n}개 동의`;
   };
   $('#csallck').addEventListener('change',e=>{ document.querySelectorAll('input.csck').forEach(c=>c.checked=e.target.checked); check(); });
-  $('#app').addEventListener('change',check); check();
+  let touched=false;
+  const fill=p=>{ if(!p) return; CS_ITEMS.forEach(it=>{ const c=document.querySelector(`input.csck[name="${it.k}"]`); if(c) c.checked=p[it.k]==='y'; }); check(); };
+  $('#app').addEventListener('change',()=>{ touched=true; check(); }); check();
+  if(prev) fill(prev);
+  else if(!OB_PREVIEW) consentRow().then(r=>{ if(!touched && document.getElementById('csallck')) fill(r); }).catch(()=>{});
   $('#csgo').onclick=async()=>{
+    // 하나도 고르지 않았으면 한 번 확인합니다 (모두 선택 동의라 비워 두고 시작하는 것도 됩니다)
+    if(!CS_ITEMS.some(it=>st[it.k]==='y')
+       && !confirm('아무 항목도 체크하지 않으셨습니다.\n네 항목 모두 「동의 안 함」으로 기록하고 시작할까요?\n(나중에 「내 정보 › 동의 관리」에서 바꿀 수 있습니다)')) return;
     const b=$('#csgo'); b.disabled=true; b.textContent='확인하는 중…';
     // ③에 동의하셨으면 목소리 등록을 마친 뒤에 동의 기록을 함께 남깁니다 (등록 단계에서 ③을 다시 고를 수 있게)
     if(OB_PREVIEW){ if(st.c3==='y') return obVoice({saved:false, st:{...st}, next});
