@@ -794,6 +794,11 @@ input:focus,textarea:focus,select:focus{border-color:var(--verm);box-shadow:none
 .manprog{height:6px;background:var(--line);overflow:hidden}.manprog i{display:block;height:100%;background:var(--tx);transition:width .8s ease}
 .mandots i{font-style:normal;animation:mandot 1.4s infinite;opacity:0}.mandots i:nth-child(2){animation-delay:.2s}.mandots i:nth-child(3){animation-delay:.4s}
 @keyframes mandot{0%,20%{opacity:0}50%{opacity:1}100%{opacity:0}}
+/* 2026-12-10 폰에서 이그드라실 후보 칸 — 이름 칸은 한 줄 전체 폭(이름이 다 보이게), 날짜·선택칸·안내는 아래 줄로. 넓은 화면은 그대로 */
+@media (max-width:760px){ #yggin .ygr{position:relative;padding-left:28px}
+  #yggin .ygr>input[type=checkbox]{position:absolute;left:0;top:11px;margin:0}
+  #yggin .ygr>input:not([type=checkbox]),#yggin .ygr>select{flex:1 1 100% !important;min-width:0 !important;max-width:none !important;width:100%}
+  #yggin .ygr>.sub{flex:1 1 100%} }
 @media (max-width:640px){.mantoc ul{columns:1}#p-usage .box{overflow-x:auto;-webkit-overflow-scrolling:touch}}
 </style><style>
 /* 2026-11-14 — 홈 · 회의실 시간표 (홍석진 대표 시안 home-mock). 이름은 ht- 로 시작합니다 (.seg .st .tl 은 이미 다른 뜻으로 씀) */
@@ -3813,7 +3818,7 @@ function yggRowsHtml(items, match, allOn){
     else body=inp(i,'org','거래처')+inp(i,'title','할 일·다음 약속',2)+`<input type="date" data-yi="${i}" data-yf="due_on" value="${esc(x.due_on||'')}">`+mk(x,'org');
     const on=allOn || x.confidence==null || x.confidence>=0.5;
     return `<div style="border-top:1px solid var(--line);padding:9px 0">
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <div class="ygr" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <input type="checkbox" data-yc="${i}"${on?' checked':''} title="보내지 않으려면 체크를 해제하세요">${body}${!on?' <span class="sub" style="margin:0;font-size:11.5px">신뢰도 낮음 · 체크 해제</span>':''}</div>
       ${x.quote?`<div class="sub" style="margin:5px 0 0 24px;font-size:12px">“${esc(x.quote)}”${x.at?' · '+esc(x.at):''}</div>`:''}</div>`; };
   return Object.keys(YGG_KIND).map(k=>{ const idx=items.map((x,i)=>x.type===k?i:-1).filter(i=>i>=0);
