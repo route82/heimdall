@@ -794,6 +794,11 @@ input:focus,textarea:focus,select:focus{border-color:var(--verm);box-shadow:none
 .manprog{height:6px;background:var(--line);overflow:hidden}.manprog i{display:block;height:100%;background:var(--tx);transition:width .8s ease}
 .mandots i{font-style:normal;animation:mandot 1.4s infinite;opacity:0}.mandots i:nth-child(2){animation-delay:.2s}.mandots i:nth-child(3){animation-delay:.4s}
 @keyframes mandot{0%,20%{opacity:0}50%{opacity:1}100%{opacity:0}}
+/* 2026-12-10 폰에서 이그드라실 후보 칸 — 이름 칸은 한 줄 전체 폭(이름이 다 보이게), 날짜·선택칸·안내는 아래 줄로. 넓은 화면은 그대로 */
+@media (max-width:760px){ #yggin .ygr{position:relative;padding-left:28px}
+  #yggin .ygr>input[type=checkbox]{position:absolute;left:0;top:11px;margin:0}
+  #yggin .ygr>input:not([type=checkbox]),#yggin .ygr>select{flex:1 1 100% !important;min-width:0 !important;max-width:none !important;width:100%}
+  #yggin .ygr>.sub{flex:1 1 100%} }
 @media (max-width:640px){.mantoc ul{columns:1}#p-usage .box{overflow-x:auto;-webkit-overflow-scrolling:touch}}
 </style><style>
 /* 2026-11-14 — 홈 · 회의실 시간표 (홍석진 대표 시안 home-mock). 이름은 ht- 로 시작합니다 (.seg .st .tl 은 이미 다른 뜻으로 씀) */
@@ -3320,6 +3325,7 @@ function drawMeeting(){
   <div id="series"></div>
   ${edits.length?`<div class="hist"><b>편집 이력</b>${edits.map(e=>
      `<div>${kst(e.at)} · ${esc(e.editor)} · ${e.kind}</div>`).join('')}</div>`:''}
+  ${(YGG_ON && !okd && m.visibility!=='private' && cfCan(m))?'<div id="yggin" class="yggin"></div>':''}
   <div class="bar">
     <!-- 2026-12-09 홍석진 대표님 지시 — 「더보기」 없이 모든 단추를 바로 보이게 (display:contents 로 막대에 그대로 펼침) -->
     <div id="barall" style="display:contents">
@@ -3339,7 +3345,7 @@ function drawMeeting(){
     <span class="sep"></span>
     <button class="btn" id="cancel" style="display:none">취소</button>
     ${(m.visibility!=='private' && cfCan(m))
-      ?`<button class="btn ${okd?'':'g'}" id="mok">${okd?'확정 해제':(m.confirm_rule?'회의 확정':'확정')}</button>`:''}
+      ?`<button class="btn ${okd?'':'g'}" id="mok"${cfProxy(m)?` title="이 회의의 담당자는 ${esc(m.confirm_owner_name||'다른 분')}입니다. 누르면 담당자 대신 확정합니다"`:''}>${okd?'확정 해제':cfProxy(m)?`${esc(m.confirm_owner_name||'담당자')} 대신 확정`:(m.confirm_rule?'회의 확정':'확정')}</button>`:''}
     ${(YGG_ON && okd && m.ygg_state==='held' && (m.ygg_items||[]).length && cfCan(m))
       ?`<button class="btn" id="ygre" title="확정할 때 선택해 둔 항목입니다">이그드라실로 보내기 (보관 ${m.ygg_items.length}건)</button>`:''}
     ${(YGG_ON && okd && ['ready','queued','working','failed'].includes(m.ygg_state||'') && cfCan(m))
@@ -3651,6 +3657,8 @@ function drawMeeting(){
   // 2026-12-09 확정 뒤 자동 추출해 둔 항목을 보고 보내는 화면(예전 확정 화면과 같은 화면, 확정 대신 보내기만)
   const ygrev=$('#ygrev');
   if(ygrev) ygrev.onclick=()=>yggConfirmOpen(m, 0, async pick=>{ if(pick){ await yggSend(m, pick); toast('이그드라실로 보냈습니다'); } openMeeting(m.id); }, true);
+  cur.yggPick=null;
+  if($('#yggin')) yggInline(m);
   const okb=$('#mok');
   if(okb) okb.onclick=async()=>{
     const undo = m.status==='confirmed' || m.status==='reported';
@@ -3660,8 +3668,8 @@ function drawMeeting(){
     // 2026-12-09 홍석진 대표님 지시 — 확정은 단추 한 번으로 끝냅니다. 「확인하셨나요?」 창·이그드라실 확정 화면·슬랙 다시 보내기 창을 없앴습니다.
     //   남긴 창은 하나: 담당자가 아닌 분이 대신 확정할 때(다른 사람 회의를 잘못 누르는 일을 막음).
     //   이그드라실로 보낼 내용은 확정하면 뒤에서 자동으로 추출해 두고, 회의 화면의 「이그드라실로 보내기」에서 원할 때 보냅니다.
-    if(!undo && m.confirm_rule && !mineCf
-       && !confirm(`이 회의의 담당자는 ${m.confirm_owner_name||'다른 분'}입니다.\n담당자 대신 확정할까요?`)) return;
+    // 2026-12-10 대표님 지시 — 「대신 확정할까요?」 창도 없앴습니다. 단추 이름에 「○○ 대신 확정」 으로 바로 적습니다.
+    void mineCf;
     run();
     async function run(pick){
     okb.disabled=true;
@@ -3674,10 +3682,13 @@ function drawMeeting(){
     okb.disabled=false;
     if(error) return toast('실패: '+esc(error.message), 6000);
     if(undo){ toast('확정을 해제했습니다'); return openMeeting(m.id); }
-    // 이그드라실로 보낼 후보를 뒤에서 미리 추출해 둡니다(이미 보냈거나 보관한 회의는 그대로).
-    if(YGG_ON && !['sent','held','queued','working','ready'].includes(m.ygg_state||''))
+    // 2026-12-10 대표님 지시 — 이그드라실은 확정 전에 회의 화면 아래 칸에서 미리 골라 둡니다. 확정하면 고른 항목을 같이 보냅니다.
+    const pk = (cur.yggPick && cur.yggPick.id===m.id) ? cur.yggPick.get() : null;
+    if(pk){ okb.disabled=true; okb.textContent='보내는 중…'; await yggSend(m, pk); }
+    // 아직 추출 전이면 뒤에서 추출해 두고, 회의 화면의 「이그드라실로 보내기」 에서 보냅니다(이미 보냈거나 보관한 회의는 그대로).
+    else if(YGG_ON && !['sent','held','queued','working','ready'].includes(m.ygg_state||''))
       SB.from('hd_meeting').update({ygg_state:'queued', ygg_at:new Date().toISOString()}).eq('id',m.id).then(()=>{});
-    toast('확정했습니다');
+    toast(pk ? (pk.length ? `확정했습니다 · 이그드라실 ${pk.length}건 함께 처리` : '확정했습니다 · 이그드라실로 보낼 항목 없음') : '확정했습니다');
     go('list');   // 확정하면 바로 목록으로
     }
   };
@@ -3739,6 +3750,92 @@ function yggPayload(m, items){
                                       attrs:{}, stance:x.stance||'supports', quote:x.quote||'', at:x.at||''};
       return {...b, org:ent(x.org,x.org_id), title:x.title, due_on:x.due_on||null, owner_id:x.owner_id||null};
     })};
+}
+// 담당자가 아닌 분이 확정하는 경우(관리자·대표·팀장의 대신 확정)
+function cfProxy(m){ return !!(m && m.confirm_rule && m.confirm_owner_id && m.confirm_owner_id!==me.id
+  && m.status!=='confirmed' && m.status!=='reported'); }
+// 2026-12-10 홍석진 대표님 지시 — 「이그드라실 보낼 내용도 미리 추출해 놓고, 결정은 팝업 말고 확정 누르기 전에」.
+//   확정 전 회의 화면 아래에 칸을 두고, 추출이 안 돼 있으면 화면을 여는 순간 뒤에서 추출을 겁니다(처리 PC, 1~3분).
+//   담당자는 회의록을 읽으며 체크만 고르고 [확정] 을 누르면, 체크한 항목이 확정과 함께 이그드라실로 갑니다. 창은 뜨지 않습니다.
+async function yggInline(m){
+  const box=$('#yggin'); if(!box) return;
+  const alive=()=>$('#yggin')===box && cur.m && cur.m.id===m.id;
+  const load=async()=>{ const {data}=await SB.from('hd_meeting').select('ygg_state,ygg_items,ygg_err').eq('id',m.id).maybeSingle(); return data||{}; };
+  const shell=body=>`<div class="shsec" style="margin-top:18px">이그드라실로 보낼 내용</div>${body}`;
+  let s=await load(); if(!alive()) return;
+  const has=(m.summary_md||'').trim();
+  if(!s.ygg_state && has){
+    const up=await SB.from('hd_meeting').update({ygg_state:'queued', ygg_at:new Date().toISOString()}).eq('id',m.id);
+    if(!up.error) s={ygg_state:'queued'};
+  }
+  const t0=Date.now();
+  while(alive() && (s.ygg_state==='queued'||s.ygg_state==='working') && Date.now()-t0<5*60*1000){
+    box.innerHTML=shell(`<div class="sub" style="margin:6px 0 0;font-size:12.5px">회의록에서 거래처·연락처·관계·후속 일정을 추출하고 있습니다(1~3분). 회의록을 보시는 동안 끝납니다.
+      끝나기 전에 확정하셔도 되고, 그때는 확정 뒤 「이그드라실로 보내기」 에서 보내시면 됩니다.</div>`);
+    await new Promise(r=>setTimeout(r,4000)); if(!alive()) return; s=await load();
+  }
+  if(!alive()) return;
+  if(s.ygg_state==='sent'){ box.innerHTML=shell(`<div class="sub" style="margin:6px 0 0;font-size:12.5px">이미 이그드라실로 보냈습니다.</div>`); return; }
+  if(s.ygg_state!=='ready' && s.ygg_state!=='held'){
+    box.innerHTML=shell(`<div class="sub" style="margin:6px 0 8px;font-size:12.5px">${s.ygg_state==='failed'?'추출하지 못했습니다 · '+esc(s.ygg_err||''):has?'추출이 늦어지고 있습니다.':'회의록이 아직 없어 추출하지 않았습니다.'}</div>
+      ${has?'<button class="btn" id="yi-ask" style="font-size:12px">다시 추출</button>':''}`);
+    const a=$('#yi-ask'); if(a) a.onclick=async()=>{ await SB.from('hd_meeting').update({ygg_state:'queued', ygg_at:new Date().toISOString()}).eq('id',m.id); yggInline(m); };
+    return;
+  }
+  const items=(s.ygg_items||[]).map(x=>({...x}));
+  if(!items.length){
+    box.innerHTML=shell(`<div class="sub" style="margin:6px 0 0;font-size:12.5px">${s.ygg_err?esc(s.ygg_err):'이 회의에서는 보낼 내용을 찾지 못했습니다(내부 회의 등).'}</div>`);
+    return;
+  }
+  const match=await yggMatch(items); if(!alive()) return;
+  box.innerHTML=shell(`<div class="sub" style="margin:6px 0 0;font-size:12px">AI가 회의록에서 추출한 후보입니다. 체크한 항목만 [확정] 할 때 같이 보냅니다. 맞지 않으면 체크를 빼거나 고쳐 주세요.${s.ygg_state==='held'?' (예전에 골라 보관해 둔 항목입니다)':''}</div>`
+    +yggRowsHtml(items, match, s.ygg_state==='held'));
+  yggWire(box, items);
+  cur.yggPick={id:m.id, get:()=>yggPickFrom(box, items, match)};
+}
+async function yggMatch(items){
+  const names=[...new Set(items.flatMap(x=>[x.name,x.org,x.subject,x.object]).filter(Boolean))];
+  if(!names.length) return null;
+  try{ const r=await SB.rpc('pt_entity_match',{p_names:names});
+    if(!r.error && Array.isArray(r.data)) return new Map(r.data.map(d=>[d.text,d])); }catch(e){}
+  return null;
+}
+function yggRowsHtml(items, match, allOn){
+  const mk=(x,f)=>{ const d=match&&match.get(x[f]); if(!d) return '';
+    if(d.auto) return ' <span class="sub" style="margin:0;font-size:11.5px">✓ 이그드라실에 있음</span>';
+    const cs=(d.candidates||[]).slice(0,5);
+    if(!cs.length) return ` <span class="sub" style="margin:0;font-size:11.5px">이그드라실에 없는 이름 · 새로 등록됩니다</span>`;
+    return ` <select data-ym="${items.indexOf(x)}" data-ymf="${f}" style="font-size:12px;max-width:190px" title="이그드라실에 있는 비슷한 이름">
+      <option value="">적힌 이름 그대로</option>${cs.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}${c.kind?' ('+esc(c.kind)+')':''}</option>`).join('')}</select>`; };
+  const inp=(i,f,ph,w)=>`<input data-yi="${i}" data-yf="${f}" value="${esc(items[i][f]||'')}" placeholder="${ph}" style="flex:${w||1};min-width:90px">`;
+  const row=(x,i)=>{
+    let body='';
+    if(x.type==='org_link') body=inp(i,'name','거래처·브랜드·IP')+mk(x,'name');
+    else if(x.type==='contact') body=inp(i,'person','이름')+inp(i,'title','직함')+inp(i,'org','소속',1.4)+mk(x,'org');
+    else if(x.type==='relation') body=inp(i,'subject','주체')
+      +`<select data-yi="${i}" data-yf="verb">${Object.entries(YGG_VERB).map(([k,l])=>`<option value="${k}"${k===x.verb?' selected':''}>${l}</option>`).join('')}</select>`
+      +inp(i,'object','대상')+mk(x,'subject')+mk(x,'object')+(x.stance==='contradicts'?' <span class="sub" style="margin:0;font-size:11.5px">바뀜·끝남</span>':'');
+    else body=inp(i,'org','거래처')+inp(i,'title','할 일·다음 약속',2)+`<input type="date" data-yi="${i}" data-yf="due_on" value="${esc(x.due_on||'')}">`+mk(x,'org');
+    const on=allOn || x.confidence==null || x.confidence>=0.5;
+    return `<div style="border-top:1px solid var(--line);padding:9px 0">
+      <div class="ygr" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input type="checkbox" data-yc="${i}"${on?' checked':''} title="보내지 않으려면 체크를 해제하세요">${body}${!on?' <span class="sub" style="margin:0;font-size:11.5px">신뢰도 낮음 · 체크 해제</span>':''}</div>
+      ${x.quote?`<div class="sub" style="margin:5px 0 0 24px;font-size:12px">“${esc(x.quote)}”${x.at?' · '+esc(x.at):''}</div>`:''}</div>`; };
+  return Object.keys(YGG_KIND).map(k=>{ const idx=items.map((x,i)=>x.type===k?i:-1).filter(i=>i>=0);
+    return idx.length?`<div style="margin-top:10px"><b style="font-size:13px">${YGG_KIND[k]} ${idx.length}</b>${idx.map(i=>row(items[i],i)).join('')}</div>`:''; }).join('');
+}
+function yggWire(box, items){
+  box.querySelectorAll('[data-yf]').forEach(e=>e.onchange=()=>{ const it=items[+e.dataset.yi];
+    if((it[e.dataset.yf]||'')!==e.value){ it[e.dataset.yf]=e.value.trim(); it.edited=true; it.extracted_by='human';
+      if(['name','org','subject','object'].includes(e.dataset.yf)){ delete it[e.dataset.yf+'_id']; it.edited_name=true;
+        const sel=box.querySelector(`[data-ym="${e.dataset.yi}"][data-ymf="${e.dataset.yf}"]`); if(sel) sel.value=''; } } });
+}
+function yggPickFrom(box, items, match){
+  const pick=items.filter((x,i)=>{ const c=box.querySelector(`[data-yc="${i}"]`); return c&&c.checked; })
+    .filter(x=> x.type==='org_link'?x.name : x.type==='contact'?x.person : x.type==='relation'?(x.subject&&x.object) : x.title);
+  if(match) pick.forEach(x=>['name','org','subject','object'].forEach(f=>{ const d=x[f]&&match.get(x[f]); if(d&&d.auto) x[f+'_id']=d.auto; }));
+  box.querySelectorAll('[data-ym]').forEach(e=>{ const it=items[+e.dataset.ym]; if(it && e.value && !it.edited_name) it[e.dataset.ymf+'_id']=e.value; });
+  return pick;
 }
 // 확정 화면을 엽니다. done(고른 항목 목록 또는 null=보내지 않음) 을 부르면 확정을 이어 갑니다. 닫으면 확정하지 않습니다.
 async function yggConfirmOpen(m, openActs, done, sendOnly){
@@ -7494,4 +7591,23 @@ SB.auth.onAuthStateChange((e)=>{
   if(e==='TOKEN_REFRESH_FAILED'||e==='USER_DELETED') authDead();
 });
 boot();
+// 2026-12-10 대표님이 하루 종일 열어 둔 탭이 예전 판(확정 뒤 「슬랙 다시 보낼까요?」 창)을 계속 보여 준 일 — 새 판이 올라오면 알아서 바꿉니다.
+//   이 파일의 ETag 뒤쪽(파일 크기)이 처음 연 때와 달라지면 새 판입니다. 편집 중이거나 창이 떠 있으면 기다렸다가,
+//   그렇지 않으면 보던 주소(#m/… 등) 그대로 새로고침합니다. 탭으로 돌아올 때와 5분마다 확인합니다.
+(function(){
+  const me0=location.href.split('#')[0].split('?')[0];
+  const sizeOf=async()=>{ try{ const r=await fetch(me0+'?vchk='+Date.now(),{method:'HEAD',cache:'no-store'});
+    const e=(r.headers.get('etag')||'').replace(/"/g,''); return e.split('-')[1]||''; }catch(e){ return ''; } };
+  let base=''; sizeOf().then(v=>{ base=v; });
+  let busy=false;
+  const check=async()=>{ if(busy||!base||document.hidden) return; busy=true;
+    try{ const v=await sizeOf(); if(!v||v===base) return;
+      const calm=()=>!editing && !$('#bkbox') && !(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+      if(calm()) return location.reload();
+      toast('헤임달 새 판이 나왔습니다 · 하던 일을 마치고 새로고침해 주세요', 8000);
+    } finally { busy=false; } };
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) check(); });
+  window.addEventListener('focus', check);
+  setInterval(check, 5*60*1000);
+})();
 </script></body></html>
