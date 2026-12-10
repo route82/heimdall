@@ -7586,4 +7586,23 @@ SB.auth.onAuthStateChange((e)=>{
   if(e==='TOKEN_REFRESH_FAILED'||e==='USER_DELETED') authDead();
 });
 boot();
+// 2026-12-10 대표님이 하루 종일 열어 둔 탭이 예전 판(확정 뒤 「슬랙 다시 보낼까요?」 창)을 계속 보여 준 일 — 새 판이 올라오면 알아서 바꿉니다.
+//   이 파일의 ETag 뒤쪽(파일 크기)이 처음 연 때와 달라지면 새 판입니다. 편집 중이거나 창이 떠 있으면 기다렸다가,
+//   그렇지 않으면 보던 주소(#m/… 등) 그대로 새로고침합니다. 탭으로 돌아올 때와 5분마다 확인합니다.
+(function(){
+  const me0=location.href.split('#')[0].split('?')[0];
+  const sizeOf=async()=>{ try{ const r=await fetch(me0+'?vchk='+Date.now(),{method:'HEAD',cache:'no-store'});
+    const e=(r.headers.get('etag')||'').replace(/"/g,''); return e.split('-')[1]||''; }catch(e){ return ''; } };
+  let base=''; sizeOf().then(v=>{ base=v; });
+  let busy=false;
+  const check=async()=>{ if(busy||!base||document.hidden) return; busy=true;
+    try{ const v=await sizeOf(); if(!v||v===base) return;
+      const calm=()=>!editing && !$('#bkbox') && !(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+      if(calm()) return location.reload();
+      toast('헤임달 새 판이 나왔습니다 · 하던 일을 마치고 새로고침해 주세요', 8000);
+    } finally { busy=false; } };
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) check(); });
+  window.addEventListener('focus', check);
+  setInterval(check, 5*60*1000);
+})();
 </script><div style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#d97706;color:#fff;font:600 13px/1.2 sans-serif;text-align:center;padding:5px 10px;pointer-events:none">시험용 화면입니다 · 자료는 실제 헤임달과 같습니다</div></body></html>
