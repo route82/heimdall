@@ -3337,7 +3337,7 @@ function drawMeeting(){
             + '<button class="btn g" id="pub">팀에 공개</button>' : ''}
       ${!(m.summary_md||'').trim() && m.local_id
         ? '<button class="btn" id="remake">회의록 다시 만들기</button>' : ''}
-      <button class="btn" id="expmd">마크다운(.md)으로 내보내기</button>
+      <button class="btn" id="expmd">.md로 내보내기</button>
     </div>
     ${((m.visibility==='private'&&m.owner_id===me.id)
        ||(m.visibility!=='private'&&isAdm))
