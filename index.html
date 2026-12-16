@@ -3997,11 +3997,13 @@ function attOwnCan(m){
 // 2026-12-16 홍석진 대표 — 참석자 2명 이하 회의는 자동 발송을 보류하고, 올린 사람이 확인하고 보냅니다
 function slackHoldCan(m){
   if(GUEST || m.visibility==='private' || !m.slack_hold_at || m.slack_at) return false;
-  return m.created_by===me.id || ['admin','ceo'].includes(me.role);
+  return m.created_by===me.id || seeAllMe();
 }
+// 2026-12-16 홍석진 대표 — 회의록 전부는 대표만. 관리자는 대표 지정(see_all)일 때만 남의 회의를 보내기·전달
+function seeAllMe(){ return ['ceo','exec'].includes(me.role) || (me.role==='admin' && !!me.see_all); }
 function sendToCan(m){
   if(GUEST || m.visibility==='private' || !(m.summary_md||'').trim()) return false;
-  return m.confirm_owner_id===me.id || m.created_by===me.id || ['admin','ceo'].includes(me.role) || isAttendeeMe();
+  return m.confirm_owner_id===me.id || m.created_by===me.id || seeAllMe() || isAttendeeMe();
 }
 async function attOwnOpen(m){
   await loadMembers();
