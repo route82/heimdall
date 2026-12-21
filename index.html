@@ -238,6 +238,9 @@ html[data-theme=light] .s3{background:#F0E9FA;color:#5A3699}
 html[data-theme=light] .s4{background:#FCE9EF;color:#95214A}
 html[data-theme=light] .s5{background:#E6F2F4;color:#14615F}
 .seg p{margin:0}
+/* 2026-12-21 전사 2겹 노란 표시 — 두 음성인식 원본 어디에도 없던 낱말(사람이 한 번 볼 곳) */
+.seg p .nf{background:linear-gradient(transparent 52%,#fde68a 52%);border-radius:2px;cursor:help;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.seg p .nf:focus-visible{outline:2px solid #f59e0b;outline-offset:1px}
 [contenteditable=true]{outline:1px dashed var(--acln);border-radius:0;padding:3px 7px;background:var(--s2)}
 [contenteditable=true]:focus{outline:2px solid var(--ac);background:var(--s1)}
 .hl{border-left:2px solid var(--ac);padding:2px 0 2px 18px;margin-bottom:24px}
@@ -3299,7 +3302,7 @@ function drawMeeting(){
   <div class="pane"><input class="full" id="q2" placeholder="이 회의에서 찾기" style="margin-bottom:14px">
     <div id="segs">${segs.map(s=>`<div class="seg"><div class="ts">${hms(s.start_sec)}</div>
       <div>${s.speaker?`<span class="spk ${si(s.speaker)}">${esc(s.speaker)}</span><br>`:''}
-      <p data-i="${s.idx}">${esc(s.text)}</p></div></div>`).join('')}</div></div>
+      <p data-i="${s.idx}">${segHtml(s)}</p></div></div>`).join('')}</div></div>
   <div class="pane on wide">
     <div class="edhint" id="smhint" style="display:none">
       보시던 화면 그대로 고치시면 됩니다. 글자를 누르고 바로 쓰세요.</div>
@@ -3614,6 +3617,8 @@ function drawMeeting(){
   };
   $('#expmd').onclick=()=>exportMd();
 
+  // 2026-12-21 노란 표시를 누르면(폰) 안내를 띄웁니다. 마우스는 title 로 바로 보입니다
+  el.querySelectorAll('#segs .nf').forEach(x=>{ x.onclick=()=>{ if(!editing) toast(NF_TIP, 4000); }; });
   const q=$('#q2'); q.oninput=()=>{const v=q.value.trim().toLowerCase();
     el.querySelectorAll('#segs .seg').forEach(s=>{const p=s.querySelector('p');
       s.style.display = !v || p.textContent.toLowerCase().includes(v) ? '' : 'none';});};
@@ -4119,6 +4124,21 @@ function canEditMeeting(){
   return {ok:true, why:''};
 }
 
+// 2026-12-21 전사 2겹 노란 표시 — hd_segment.flags 의 낱말 위치(글자 단위)에 형광펜을 칠합니다.
+// 위치와 낱말이 지금 글과 맞지 않으면(사람이 고친 뒤 등) 칠하지 않습니다.
+const NF_TIP='원본에 없던 낱말입니다. 녹음으로 확인해 주세요';
+function segHtml(s){
+  const t=s.text||'', fl=Array.isArray(s.flags)?s.flags:[];
+  if(!fl.length) return esc(t);
+  const cp=Array.from(t); let out='', at=0;
+  for(const f of [...fl].sort((a,b)=>(a.start_char|0)-(b.start_char|0))){
+    const a=f.start_char|0, b=f.end_char|0;
+    if(a<at || b<=a || b>cp.length || cp.slice(a,b).join('')!==f.word) continue;
+    out+=esc(cp.slice(at,a).join(''))+`<span class="nf" tabindex="0" title="${NF_TIP}">${esc(f.word)}</span>`; at=b;
+  }
+  return out+esc(cp.slice(at).join(''));
+}
+
 function startEdit(){
   const el=$('#p-meeting');
   const gate=canEditMeeting();
@@ -4177,7 +4197,8 @@ async function saveMeeting(){
     const i=+p.dataset.i, t=p.innerText.trim(), o=cur.segs.find(s=>s.idx===i);
     if(o && t!==o.text) changed.push({old:o.text,neu:t,row:o});
   });
-  for(const c of changed) await SB.from('hd_segment').update({text:c.neu}).eq('id',c.row.id);
+  // 2026-12-21 고친 구간은 노란 표시(flags)를 비웁니다 — 글자 위치가 어긋나고, 사람이 이미 확인한 곳이라서
+  for(const c of changed) await SB.from('hd_segment').update(c.row.flags?{text:c.neu,flags:null}:{text:c.neu}).eq('id',c.row.id);
   if(changed.length){
     msg.push(`전사 ${changed.length}곳 수정`);
     const rules = learn(changed);
